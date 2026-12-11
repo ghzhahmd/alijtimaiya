@@ -1,0 +1,6 @@
+{
+  "name": "الاجتماعية",
+  "description": "منصة الاجتماعية - حيث يلتقي الإصلاح بالتقنية، والخير بالإنسان، والرؤية بالواقع.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

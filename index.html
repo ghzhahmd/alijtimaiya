@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>الاجتماعية</title>
+    <meta name="description" content="منصة الاجتماعية - حيث يلتقي الإصلاح بالتقنية، والخير بالإنسان، والرؤية بالواقع." />
+    <meta property="og:title" content="الاجتماعية" />
+    <meta property="og:description" content="منصة الاجتماعية - حيث يلتقي الإصلاح بالتقنية، والخير بالإنسان، والرؤية بالواقع." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://alijtimaiya.com/" />
+    <meta property="og:image" content="https://alijtimaiya.com/og-default.png" />
+    <meta property="og:image:secure_url" content="https://alijtimaiya.com/og-default.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://alijtimaiya.com/" />
+    <meta name="twitter:image" content="https://alijtimaiya.com/og-default.png" />
+    <link rel="canonical" href="https://alijtimaiya.com/" />
+    <meta name="theme-color" content="#0956e8" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="الاجتماعية" />
+    <link rel="manifest" href="/manifest.json" />
+    <link id="app-favicon" rel="icon" type="image/png" href="/favicon.png" />
+    <link id="app-shortcut-icon" rel="shortcut icon" href="/favicon.png" />
+    <link id="app-apple-icon" rel="apple-touch-icon" href="/logo-alijtimaiah.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Changa:wght@400;600;700;800&family=Cairo:wght@300;400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;800;900&family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-[#fcfbf8] text-slate-900 font-sans antialiased selection:bg-[#0956e8] selection:text-[#e5b842]">
+    <div id="root">
+      <!-- هيكل تحميل فوري هادئ متناسق مع هوية الاجتماعية لمنع الشاشة البيضاء أو وميض الانتظار -->
+      <div id="initial-loading-container" style="display:flex;min-height:100vh;flex-direction:column;background:#fcfbf8;color:#071433;font-family:'Cairo','Tajawal',system-ui,-apple-system,sans-serif;direction:rtl;">
+        <div style="height:68px;background:#ffffff;border-bottom:1px solid rgba(203,213,225,0.65);display:flex;align-items:center;justify-content:space-between;padding:0 24px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:40px;height:40px;border-radius:12px;background:#0956e8;border:1px solid rgba(197,155,39,0.5);display:flex;align-items:center;justify-content:center;padding:4px;overflow:hidden;">
+              <img id="splash-logo-img" src="/logo-alijtimaiah.png" alt="الاجتماعية" style="width:100%;height:100%;object-fit:contain;border-radius:8px;" onerror="this.onerror=null;this.src='/logo-alijtimaiah.png';" />
+            </div>
+            <span id="splash-title" style="font-size:18px;font-weight:900;color:#071433;letter-spacing:-0.3px;">الاجتماعية</span>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <div class="boot-shimmer" style="width:78px;height:14px;border-radius:8px;"></div>
+            <div class="boot-shimmer" style="width:78px;height:14px;border-radius:8px;"></div>
+            <div class="boot-shimmer" style="width:92px;height:34px;border-radius:10px;"></div>
+          </div>
+        </div>
+
+        <div style="background:linear-gradient(135deg,#0956e8 0%,#0742b5 52%,#06328a 100%);padding:48px 24px;text-align:center;color:#ffffff;border-bottom:1px solid rgba(197,155,39,0.28);">
+          <div style="max-width:680px;margin:0 auto;">
+            <div style="width:68px;height:3px;border-radius:999px;background:linear-gradient(90deg,transparent,#c59b27,transparent);margin:0 auto 18px;"></div>
+            <p id="splash-motto" style="font-size:15px;font-weight:700;color:#e5b842;margin:0 0 18px 0;line-height:1.7;">حيث يلتقي الإصلاح بالتقنية، والخير بالإنسان، والرؤية بالواقع.</p>
+            <div id="spinner-loader" style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+              <div class="boot-shimmer-dark" style="width:min(360px,85%);height:14px;border-radius:999px;"></div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px;">
+                <div class="boot-shimmer-dark" style="width:136px;height:38px;border-radius:12px;"></div>
+                <div class="boot-shimmer-dark" style="width:116px;height:38px;border-radius:12px;"></div>
+                <div class="boot-shimmer-dark" style="width:116px;height:38px;border-radius:12px;"></div>
+              </div>
+            </div>
+            <div id="initial-error-box" style="display:none;margin:20px auto 0;background:rgba(6,50,138,0.9);border:1px solid rgba(248,113,113,0.4);border-radius:16px;padding:16px;max-width:340px;">
+              <p style="font-size:12px;color:#fecaca;margin:0 0 12px 0;line-height:1.6;">تعذر إكمال تشغيل الواجهة تلقائياً. يرجى تحديث الصفحة لإعادة المحاولة.</p>
+              <button onclick="window.location.reload()" style="background:#c59b27;color:#071433;border:none;padding:8px 18px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;">إعادة المحاولة</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="max-width:1180px;width:100%;margin:32px auto;padding:0 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;box-sizing:border-box;">
+          <div style="background:#ffffff;border:1px solid rgba(226,232,240,0.9);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;">
+            <div class="boot-shimmer" style="width:100%;height:140px;border-radius:14px;"></div>
+            <div class="boot-shimmer" style="width:40%;height:12px;border-radius:6px;"></div>
+            <div class="boot-shimmer" style="width:85%;height:18px;border-radius:8px;"></div>
+            <div class="boot-shimmer" style="width:100%;height:36px;border-radius:10px;"></div>
+          </div>
+          <div style="background:#ffffff;border:1px solid rgba(226,232,240,0.9);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;">
+            <div class="boot-shimmer" style="width:100%;height:140px;border-radius:14px;"></div>
+            <div class="boot-shimmer" style="width:35%;height:12px;border-radius:6px;"></div>
+            <div class="boot-shimmer" style="width:80%;height:18px;border-radius:8px;"></div>
+            <div class="boot-shimmer" style="width:100%;height:36px;border-radius:10px;"></div>
+          </div>
+          <div style="background:#ffffff;border:1px solid rgba(226,232,240,0.9);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;">
+            <div class="boot-shimmer" style="width:100%;height:140px;border-radius:14px;"></div>
+            <div class="boot-shimmer" style="width:45%;height:12px;border-radius:6px;"></div>
+            <div class="boot-shimmer" style="width:75%;height:18px;border-radius:8px;"></div>
+            <div class="boot-shimmer" style="width:100%;height:36px;border-radius:10px;"></div>
+          </div>
+        </div>
+
+        <style>
+          @keyframes boot-shimmer-anim {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+          }
+          .boot-shimmer {
+            background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+            background-size: 200% 100%;
+            animation: boot-shimmer-anim 1.6s ease-in-out infinite;
+          }
+          .boot-shimmer-dark {
+            background: linear-gradient(90deg, rgba(255,255,255,0.08) 25%, rgba(197,155,39,0.22) 50%, rgba(255,255,255,0.08) 75%);
+            background-size: 200% 100%;
+            animation: boot-shimmer-anim 1.6s ease-in-out infinite;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .boot-shimmer, .boot-shimmer-dark { animation: none; }
+          }
+        </style>
+      </div>
+    </div>
+
+    <!-- التحديث اللحظي للشعار والأيقونة والهوية والسمة على الشاشة الترحيبية من الإعدادات المحفوظة قبل إقلاع React -->
+    <script>
+      (function() {
+        try {
+          var raw = localStorage.getItem('al_ijtimaiah_db_settings');
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            var val = parsed && parsed.value ? parsed.value : null;
+            if (val) {
+              var logoUrl = (val.logo_url && val.logo_url !== '/logo-reform.svg') ? val.logo_url : '/logo-alijtimaiah.png';
+              var iconUrl = (val.logo_icon_url && val.logo_icon_url !== '/logo-reform.svg') ? val.logo_icon_url : logoUrl;
+              var splashImg = document.getElementById('splash-logo-img');
+              if (splashImg && logoUrl) splashImg.src = logoUrl;
+              var splashTitle = document.getElementById('splash-title');
+              if (splashTitle) {
+                if (val.name) splashTitle.textContent = val.name;
+                if (val.site_name_font) splashTitle.style.fontFamily = "'" + val.site_name_font + "', system-ui, sans-serif";
+                if (val.site_name_color) splashTitle.style.color = val.site_name_color;
+              }
+              var splashMotto = document.getElementById('splash-motto');
+              if (splashMotto && val.motto) splashMotto.textContent = val.motto;
+              if (val.font_family) {
+                var fontStack = "'" + val.font_family + "', 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif";
+                document.documentElement.style.setProperty('--platform-font', fontStack);
+                document.documentElement.style.setProperty('--font-sans', fontStack);
+              }
+              if (val.font_scale === 'compact') document.documentElement.style.fontSize = '14.5px';
+              else if (val.font_scale === 'large') document.documentElement.style.fontSize = '18px';
+              if (val.bg_color && document.body) {
+                document.body.style.backgroundColor = val.bg_color;
+              }
+              var fav = document.getElementById('app-favicon');
+              if (fav && iconUrl) {
+                fav.removeAttribute('type');
+                fav.href = iconUrl;
+              }
+              var shortcutFav = document.getElementById('app-shortcut-icon');
+              if (shortcutFav && iconUrl) shortcutFav.href = iconUrl;
+              var appleFav = document.getElementById('app-apple-icon');
+              if (appleFav && iconUrl) appleFav.href = iconUrl;
+            }
+          }
+        } catch (e) {}
+
+        window.__APP_MOUNTED__ = false;
+        setTimeout(function() {
+          if (!window.__APP_MOUNTED__) {
+            var spinner = document.getElementById('spinner-loader');
+            var errBox = document.getElementById('initial-error-box');
+            if (spinner) spinner.style.display = 'none';
+            if (errBox) errBox.style.display = 'block';
+          }
+        }, 14000);
+
+        window.addEventListener('error', function() {
+          if (!window.__APP_MOUNTED__) {
+            var spinner = document.getElementById('spinner-loader');
+            var errBox = document.getElementById('initial-error-box');
+            if (spinner) spinner.style.display = 'none';
+            if (errBox) errBox.style.display = 'block';
+          }
+        });
+      })();
+    </script>
+
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bgRoyal" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b5ef5"/>
+      <stop offset="100%" stop-color="#0645c8"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="170" y1="160" x2="342" y2="335" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f6d869"/>
+      <stop offset="50%" stop-color="#e5b842"/>
+      <stop offset="100%" stop-color="#b98b1d"/>
+    </linearGradient>
+  </defs>
+
+  <!-- خلفية زرقاء ملكية رسمية -->
+  <rect width="512" height="512" rx="96" fill="url(#bgRoyal)"/>
+
+  <!-- الشعار الرسمي لمنصة الاجتماعية: 3 أشكال إنسانية متعانقة + ماسة ذهبية + قوس ذهبي -->
+  <g transform="translate(0, 12)">
+    <!-- الرأس الأوسط والعناصر العلوية المتعانقة -->
+    <circle cx="256" cy="96" r="24" fill="#FFFFFF"/>
+    <path d="M188 112 C218 122, 238 148, 248 186 L256 174 L264 186 C274 148, 294 122, 324 112 C292 126, 274 142, 256 154 C238 142, 220 126, 188 112 Z" fill="#FFFFFF"/>
+
+    <!-- الرأس والجسم الأيسر -->
+    <circle cx="158" cy="144" r="19" fill="#FFFFFF"/>
+    <path d="M114 176 C144 174, 178 184, 206 208 C228 228, 242 258, 250 302 C226 266, 198 238, 166 226 C146 218, 130 226, 136 256 C116 230, 108 198, 114 176 Z" fill="#FFFFFF"/>
+    <path d="M186 156 C202 152, 214 156, 224 166 C216 176, 206 186, 200 198 C194 184, 190 170, 186 156 Z" fill="#FFFFFF"/>
+
+    <!-- الرأس والجسم الأيمن -->
+    <circle cx="354" cy="144" r="19" fill="#FFFFFF"/>
+    <path d="M398 176 C368 174, 334 184, 306 208 C284 228, 270 258, 262 302 C286 266, 314 238, 346 226 C366 218, 382 226, 376 256 C396 230, 404 198, 398 176 Z" fill="#FFFFFF"/>
+    <path d="M326 156 C310 152, 298 156, 288 166 C296 176, 306 186, 312 198 C318 184, 322 170, 326 156 Z" fill="#FFFFFF"/>
+
+    <!-- الماسة الذهبية المركزية -->
+    <path d="M256 174 L280 212 L256 254 L232 212 Z" fill="url(#goldGrad)"/>
+
+    <!-- القوس الذهبي الحاضن -->
+    <path d="M104 184 C74 228, 90 278, 152 304 C194 320, 232 332, 256 350 C280 332, 318 320, 360 304 C422 278, 438 228, 408 184 C424 220, 400 264, 344 286 C304 302, 274 316, 256 336 C238 316, 208 302, 168 286 C112 264, 88 220, 104 184 Z" fill="url(#goldGrad)"/>
+  </g>
+
+  <!-- الشعار النصي السفلي -->
+  <text x="256" y="438" text-anchor="middle" fill="#FFFFFF" font-family="'Cairo', 'Tajawal', sans-serif" font-weight="900" font-size="78">الاجتماعية</text>
+</svg>

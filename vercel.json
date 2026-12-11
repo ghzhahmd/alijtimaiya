@@ -1,0 +1,71 @@
+{
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/initiative/:id",
+      "destination": "/api/og?t=initiative&id=:id"
+    },
+    {
+      "source": "/campaign/:id",
+      "destination": "/api/og?t=campaign&id=:id"
+    },
+    {
+      "source": "/development/:id",
+      "destination": "/api/og?t=development&id=:id"
+    },
+    {
+      "source": "/project/:id",
+      "destination": "/api/og?t=development&id=:id"
+    },
+    {
+      "source": "/media/:id",
+      "destination": "/api/og?t=media&id=:id"
+    },
+    {
+      "source": "/product/:id",
+      "destination": "/api/og?t=product&id=:id"
+    },
+    {
+      "source": "/i/:id",
+      "destination": "/api/og?t=initiative&id=:id"
+    },
+    {
+      "source": "/c/:id",
+      "destination": "/api/og?t=campaign&id=:id"
+    },
+    {
+      "source": "/p/:id",
+      "destination": "/api/og?t=development&id=:id"
+    },
+    {
+      "source": "/m/:id",
+      "destination": "/api/og?t=media&id=:id"
+    },
+    {
+      "source": "/reels/:id",
+      "destination": "/api/og?t=media&id=:id"
+    },
+    {
+      "source": "/reel/:id",
+      "destination": "/api/og?t=media&id=:id"
+    },
+    {
+      "source": "/pr/:id",
+      "destination": "/api/og?t=product&id=:id"
+    },
+    {
+      "source": "/api/og-image/:type/:id",
+      "destination": "/api/og-image?t=:type&id=:id"
+    },
+    {
+      "source": "/api/((?!og$|og-image$).*)",
+      "destination": "/api"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
