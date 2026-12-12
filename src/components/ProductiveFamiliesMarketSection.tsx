@@ -1104,7 +1104,7 @@ export const ProductiveFamiliesMarketSection: React.FC<ProductiveFamiliesMarketS
           id="productive-families-market"
           dir="rtl"
           aria-label="جاري تحميل سوق الأسر المنتجة"
-          className="py-12 sm:py-16 bg-slate-50 border-t border-slate-200/75"
+          className="py-12 sm:py-16 bg-[#faf9f6] border-t border-slate-200/80"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <div className="flex items-center justify-between gap-4">
@@ -1251,7 +1251,7 @@ export const ProductiveFamiliesMarketSection: React.FC<ProductiveFamiliesMarketS
       <article
         key={cardKey}
         aria-hidden={isClone || undefined}
-        className="w-[282px] sm:w-[302px] lg:w-[316px] shrink-0 bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs hover:shadow-xl hover:shadow-blue-950/10 hover:-translate-y-1.5 hover:border-blue-300/80 transition-all duration-300 flex flex-col justify-between group/card select-none"
+        className="w-[282px] sm:w-[302px] lg:w-[316px] shrink-0 bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs hover:shadow-xl hover:shadow-[#04194a]/10 hover:-translate-y-1 hover:border-[#c59b27]/60 transition-all duration-300 flex flex-col justify-between group/card select-none"
       >
         <div>
           {/* شريط الهوية العلوي الفاخر */}
@@ -1411,19 +1411,20 @@ export const ProductiveFamiliesMarketSection: React.FC<ProductiveFamiliesMarketS
     <section
       id="productive-families-market"
       dir="rtl"
-      className="py-12 sm:py-16 bg-gradient-to-b from-slate-50 via-white to-slate-50 border-t border-slate-200/75 relative overflow-hidden"
+      className="py-12 sm:py-16 bg-[#faf9f6] border-t border-slate-200/80 relative overflow-hidden"
     >
       {/* لمسات إضاءة خلفية ناعمة متناسقة مع الهوية */}
-      <div className="pointer-events-none absolute -top-24 right-1/4 w-72 h-72 rounded-full bg-[#0956e8]/5 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 left-1/4 w-72 h-72 rounded-full bg-[#c59b27]/8 blur-3xl" />
+      <div className="pointer-events-none absolute inset-0 editorial-light-grid opacity-70" />
+      <div className="pointer-events-none absolute -top-24 right-1/4 w-72 h-72 rounded-full bg-[#0956e8]/[0.03] blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 left-1/4 w-72 h-72 rounded-full bg-[#c59b27]/[0.05] blur-3xl" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* رأس القسم وشريط البحث */}
-        <div className="mb-6 space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0 text-right flex items-start gap-3">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#0956e8] text-[#e5b842] flex items-center justify-center shadow-sm border border-[#c59b27]/40 shrink-0 mt-0.5">
-                <Store className="w-4 h-4 sm:w-5 sm:h-5" />
+        <div className="mb-6 space-y-5">
+          <div className="pb-4 border-b border-slate-200/80 flex items-center justify-between gap-3">
+            <div className="min-w-0 text-right flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#04194a] text-[#e5b842] flex items-center justify-center shadow-sm border border-[#c59b27]/40 shrink-0">
+                <Store className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -1443,9 +1444,9 @@ export const ProductiveFamiliesMarketSection: React.FC<ProductiveFamiliesMarketS
                     );
                   })()}
                 </div>
-                <div className="flex items-center gap-1 mt-2">
-                  <span className="w-9 h-1 rounded-full bg-[#0956e8]" />
-                  <span className="w-4 h-1 rounded-full bg-[#c59b27]" />
+                <div className="flex items-center gap-1 mt-1.5">
+                  <span className="w-8 h-0.5 rounded-full bg-[#0956e8]" />
+                  <span className="w-3.5 h-0.5 rounded-full bg-[#c59b27]" />
                 </div>
               </div>
             </div>
@@ -1454,7 +1455,7 @@ export const ProductiveFamiliesMarketSection: React.FC<ProductiveFamiliesMarketS
               <button
                 type="button"
                 onClick={() => onNavigate('/market')}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#0956e8] hover:text-white bg-white hover:bg-[#0956e8] border border-[#0956e8]/25 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#071433] hover:text-white bg-white hover:bg-[#0956e8] border border-slate-200 hover:border-[#0956e8] shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <span>المزيد</span>
                 <ArrowLeft className="w-3.5 h-3.5" />
@@ -1846,8 +1847,8 @@ export const ProductiveFamiliesMarketSection: React.FC<ProductiveFamiliesMarketS
             onMouseLeave={() => setMarketHoverPaused(false)}
           >
             {/* تدرجات حواف ناعمة على الشاشات الأكبر */}
-            <div className="hidden sm:block pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-slate-50/90 to-transparent z-10" />
-            <div className="hidden sm:block pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-slate-50/90 to-transparent z-10" />
+            <div className="hidden sm:block pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#faf9f6] to-transparent z-10" />
+            <div className="hidden sm:block pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-[#faf9f6] to-transparent z-10" />
 
             <div
               ref={marketScrollRef}

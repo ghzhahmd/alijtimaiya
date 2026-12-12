@@ -13,6 +13,8 @@ import {
   computeRecordContentHash,
   detectTwoDeviceConflict,
   diffRecordFields,
+  isFalsePositiveConflict,
+  normalizeEmptyStringsToNull,
   patchAttachmentUrlsInValue,
   parseCompositeKeyFilter,
   reconcileRemoteSnapshot,
@@ -415,5 +417,55 @@ test('sanitizeAwarenessArticlePayload strips author_name and normalizes empty UR
   assert.equal(withValidUrls.media_url, 'https://cdn.example.com/video.mp4');
   assert.equal(withValidUrls.image_url, 'https://cdn.example.com/cover.jpg');
   assert.equal(withValidUrls.thumbnail_url, 'https://cdn.example.com/thumb.jpg');
+});
+
+test('empty strings vs null and views_count server increments never trigger false conflicts', () => {
+  const localFormRow = {
+    id: '99999999-9999-4999-8999-999999999999',
+    title: 'مقال توعوي ميداني',
+    summary: '',
+    media_url: '   ',
+    views_count: 10,
+    updated_at: '2026-12-10T08:00:00Z',
+  };
+
+  const remoteDbRow = {
+    id: '99999999-9999-4999-8999-999999999999',
+    title: 'مقال توعوي ميداني',
+    summary: null,
+    views_count: 425,
+    updated_at: '2026-12-10T14:30:00Z',
+  };
+
+  assert.equal(computeRecordContentHash(localFormRow), computeRecordContentHash(remoteDbRow));
+  assert.deepEqual(diffRecordFields(localFormRow, remoteDbRow), []);
+
+  const conflictRes = detectTwoDeviceConflict({
+    table: 'awareness_articles',
+    action: 'update',
+    localData: localFormRow,
+    remoteRecord: remoteDbRow,
+    baseUpdatedAt: '2026-12-10T07:00:00Z',
+    baseHash: computeRecordContentHash(localFormRow),
+    itemTimestamp: Date.parse('2026-12-10T08:00:00Z'),
+  });
+  assert.equal(conflictRes.hasConflict, false);
+
+  assert.equal(
+    isFalsePositiveConflict({ localVersion: localFormRow, remoteVersion: remoteDbRow }),
+    true
+  );
+  assert.equal(
+    isFalsePositiveConflict({
+      localVersion: { ...localFormRow, title: 'عنوان معدل' },
+      remoteVersion: remoteDbRow,
+    }),
+    false
+  );
+
+  const normalized = normalizeEmptyStringsToNull({ title: 'اختبار', summary: '', note: '   ', zero: 0 });
+  assert.equal(normalized.summary, null);
+  assert.equal(normalized.note, null);
+  assert.equal(normalized.zero, 0);
 });
 

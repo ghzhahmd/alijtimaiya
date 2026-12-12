@@ -441,24 +441,26 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <>
       <header
-        className={`sticky top-0 z-40 backdrop-blur-md border-b shadow-2xs w-full overflow-x-hidden transition-colors ${
-          isDarkHeader ? 'border-[#c59b27]/20' : 'bg-white/95 border-slate-200/75'
+        className={`sticky top-0 z-40 backdrop-blur-xl border-b w-full overflow-x-hidden transition-all duration-200 ${
+          isDarkHeader
+            ? 'border-[#c59b27]/25 shadow-[0_6px_24px_-12px_rgba(4,25,74,0.5)]'
+            : 'bg-white/92 border-slate-200/80 shadow-[0_4px_20px_-14px_rgba(7,20,51,0.12)]'
         }`}
         style={{ backgroundColor: settings.value.header_bg_color || undefined }}
       >
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-2">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-3">
           {/* Zone 1: Brand Zone (Drawer trigger + Single emblem & official name) */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="فتح القائمة الجانبية والبوابات السريعة"
               aria-expanded={drawerOpen}
               title="القائمة الجانبية والبوابات السريعة"
-              className={`inline-flex items-center justify-center w-10 h-10 rounded-xl border transition-colors cursor-pointer shrink-0 ${
+              className={`inline-flex items-center justify-center w-10 h-10 rounded-xl border transition-all cursor-pointer shrink-0 ${
                 isDarkHeader
-                  ? 'text-white border-white/15 bg-white/8 hover:bg-white/16'
-                  : 'text-slate-700 border-slate-200/90 bg-white hover:text-[#0956e8] hover:bg-blue-50/70 hover:border-[#0956e8]/40'
+                  ? 'text-white border-white/15 bg-white/8 hover:bg-white/16 hover:border-[#e5b842]/50'
+                  : 'text-[#071433] border-slate-200/90 bg-white hover:text-[#0956e8] hover:bg-blue-50/70 hover:border-[#0956e8]/40 shadow-2xs'
               }`}
             >
               <MenuIcon className="w-5 h-5" />
@@ -466,9 +468,9 @@ export const Header: React.FC<HeaderProps> = ({
 
             <div
               onClick={() => onNavigate('/')}
-              className="flex items-center gap-2 sm:gap-3 cursor-pointer select-none group shrink-0"
+              className="flex items-center gap-2.5 sm:gap-3 cursor-pointer select-none group shrink-0"
             >
-              <div className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-xl overflow-hidden shadow-xs ring-1 ring-[#c59b27]/45 group-hover:ring-[#0956e8] transition-all flex items-center justify-center bg-[#0956e8] shrink-0 p-0.5">
+              <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden shadow-sm ring-1 ring-[#c59b27]/50 group-hover:ring-[#0956e8] transition-all flex items-center justify-center bg-[#0956e8] shrink-0 p-0.5">
                 <img
                   src={resolvePlatformLogo(settings.value.logo_url)}
                   alt={settings.value.name || 'شعار المنصة'}
@@ -484,7 +486,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <span
                   className="text-lg sm:text-xl font-black tracking-tight leading-none transition-colors"
                   style={{
-                    color: settings.value.site_name_color || (isDarkHeader ? '#ffffff' : '#0f172a'),
+                    color: settings.value.site_name_color || (isDarkHeader ? '#ffffff' : '#071433'),
                     fontFamily: settings.value.site_name_font
                       ? `'${settings.value.site_name_font}', system-ui, sans-serif`
                       : undefined,
@@ -496,22 +498,22 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          {/* Zone 2: Navigation Links (Clean text links with hover styling) */}
-          <nav className="hidden lg:flex items-center gap-4 xl:gap-6 whitespace-nowrap">
+          {/* Zone 2: Navigation Links (Clean institutional text links with refined hover/active hairline) */}
+          <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5 whitespace-nowrap">
             {items.map((item) => {
               const isActive = isRouteActive(item.url);
               return (
                 <button
                   key={item.id}
                   onClick={() => onNavigate(item.url)}
-                  className={`text-xs xl:text-sm font-semibold transition-colors relative py-1.5 cursor-pointer whitespace-nowrap ${
+                  className={`text-xs xl:text-[13px] font-bold transition-all relative px-2.5 xl:px-3 py-2 rounded-lg cursor-pointer whitespace-nowrap shrink-0 ${
                     isActive
                       ? isDarkHeader
-                        ? 'text-[#e5b842] after:absolute after:bottom-0 after:right-0 after:left-0 after:h-0.5 after:bg-[#e5b842] after:rounded-full'
-                        : 'text-[#0956e8] font-bold after:absolute after:bottom-0 after:right-0 after:left-0 after:h-0.5 after:bg-[#0956e8] after:rounded-full'
+                        ? 'text-[#e5b842] bg-white/10 after:absolute after:bottom-0 after:right-2.5 after:left-2.5 after:h-[2px] after:bg-[#e5b842] after:rounded-full'
+                        : 'text-[#0956e8] bg-blue-50/75 after:absolute after:bottom-0 after:right-2.5 after:left-2.5 after:h-[2px] after:bg-[#0956e8] after:rounded-full'
                       : isDarkHeader
-                        ? 'text-slate-200 hover:text-white'
-                        : 'text-slate-600 hover:text-[#0956e8]'
+                        ? 'text-slate-200 hover:text-white hover:bg-white/8'
+                        : 'text-slate-600 hover:text-[#0956e8] hover:bg-slate-100/80'
                   }`}
                 >
                   {item.title}
@@ -521,36 +523,47 @@ export const Header: React.FC<HeaderProps> = ({
           </nav>
 
           {/* Zone 3: Primary Actions (Back button + Search + Admin Entrance / User Actions) */}
-          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {(canGoBack || currentPath !== '/') && onGoBack && (
               <button
                 onClick={onGoBack}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] sm:text-xs font-bold text-slate-800 bg-slate-50 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer border border-slate-200/80 shadow-2xs shrink-0"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[38px] text-[11px] sm:text-xs font-bold text-[#071433] bg-slate-50 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer border border-slate-200/85 shadow-2xs shrink-0 whitespace-nowrap"
                 title="الرجوع إلى الصفحة السابقة"
               >
-                <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#c59b27]" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#c59b27]" />
                 <span>الرجوع</span>
               </button>
             )}
 
             <button
               onClick={onOpenSearch}
-              className={`p-1.5 sm:p-2 rounded-lg transition-colors cursor-pointer shrink-0 ${
+              className={`inline-flex items-center gap-2 px-2.5 sm:px-3 h-10 rounded-xl border transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                 isDarkHeader
-                  ? 'text-slate-200 hover:text-white hover:bg-white/10'
-                  : 'text-slate-600 hover:text-[#0956e8] hover:bg-[#0956e8]/8'
+                  ? 'text-slate-100 hover:text-white bg-white/8 hover:bg-white/16 border-white/15'
+                  : 'text-slate-600 hover:text-[#0956e8] bg-slate-50/80 hover:bg-blue-50/70 border-slate-200/85 hover:border-[#0956e8]/35'
               }`}
               title="البحث الموحد (Ctrl+K)"
               aria-label="البحث الموحد"
             >
-              <Search className="w-4 h-4" />
+              <Search className="w-4 h-4 shrink-0" />
+              <span className="hidden xl:inline text-xs font-bold">بحث</span>
+              <kbd
+                dir="ltr"
+                className={`hidden xl:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono rounded-md border ${
+                  isDarkHeader
+                    ? 'bg-white/10 border-white/15 text-blue-100'
+                    : 'bg-white border-slate-200 text-slate-400'
+                }`}
+              >
+                ⌘K
+              </kbd>
             </button>
 
             {authState.isAuthenticated && (
               <button
                 type="button"
                 onClick={() => setProfileModalOpen(true)}
-                className="sm:hidden w-8 h-8 rounded-lg overflow-hidden bg-[#0956e8] ring-1 ring-[#c59b27]/60 shrink-0 cursor-pointer"
+                className="sm:hidden w-9 h-9 rounded-xl overflow-hidden bg-[#0956e8] ring-1 ring-[#c59b27]/60 shrink-0 cursor-pointer"
                 title="ملفي الشخصي ونشاطي"
                 aria-label="ملفي الشخصي ونشاطي"
               >
@@ -572,11 +585,11 @@ export const Header: React.FC<HeaderProps> = ({
 
             {/* حماية زر لوحة الإدارة: يظهر فقط وفقط للأدوار الإدارية المصرح لها برمجياً */}
             {authState.isAuthenticated && authService.canAccessAdminPanel() ? (
-              <div className="hidden sm:flex items-center gap-2">
+              <div className="hidden sm:flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => setProfileModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200/80 rounded-lg border border-slate-200 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 h-10 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 rounded-xl border border-slate-200/90 transition cursor-pointer whitespace-nowrap"
                   title="ملفي الشخصي ونشاطي"
                 >
                   <div className="w-5 h-5 rounded-md overflow-hidden bg-[#0956e8] shrink-0">
@@ -598,7 +611,7 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
                 <button
                   onClick={() => onNavigate('/admin')}
-                  className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-bold text-white bg-[#0956e8] hover:bg-[#063fb0] rounded-lg border border-[#c59b27]/40 shadow-xs transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-3.5 h-10 text-xs font-bold text-white bg-[#0956e8] hover:bg-[#063fb0] rounded-xl border border-[#c59b27]/45 shadow-xs transition-colors cursor-pointer whitespace-nowrap"
                   title="الدخول إلى لوحة الإدارة والتحكم"
                 >
                   <Shield className="w-3.5 h-3.5 text-[#e5b842]" />
@@ -609,7 +622,7 @@ export const Header: React.FC<HeaderProps> = ({
                     await authService.signOut();
                     onNavigate('/');
                   }}
-                  className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer"
+                  className="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition cursor-pointer border border-transparent hover:border-rose-200/80"
                   title="تسجيل الخروج"
                 >
                   <LogOut className="w-4 h-4" />
@@ -617,7 +630,7 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
             ) : authState.isAuthenticated ? (
               /* المستخدم العادي: إمكانية النقر لتعديل حسابه الشخصي وصورته */
-              <div className="hidden sm:flex items-center gap-2 bg-slate-100 px-2.5 py-1 rounded-xl border border-slate-200">
+              <div className="hidden sm:flex items-center gap-2 bg-slate-50 px-2.5 h-10 rounded-xl border border-slate-200/90 shrink-0">
                 <button
                   onClick={() => setProfileModalOpen(true)}
                   className="flex items-center gap-1.5 hover:text-[#0956e8] transition cursor-pointer"
@@ -647,7 +660,7 @@ export const Header: React.FC<HeaderProps> = ({
                     await authService.signOut();
                     onNavigate('/');
                   }}
-                  className="p-1 text-slate-400 hover:text-rose-600 hover:bg-white rounded transition cursor-pointer"
+                  className="p-1 text-slate-400 hover:text-rose-600 hover:bg-white rounded-lg transition cursor-pointer"
                   title="تسجيل الخروج"
                 >
                   <LogOut className="w-3.5 h-3.5" />
@@ -657,7 +670,11 @@ export const Header: React.FC<HeaderProps> = ({
               /* الزائر (الضيف): يرى فقط زر تسجيل الدخول */
               <button
                 onClick={() => onNavigate('/login')}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-[#0956e8] hover:text-white bg-white hover:bg-[#0956e8] rounded-lg transition-colors cursor-pointer border border-[#0956e8]/25 hover:border-[#0956e8]"
+                className={`hidden sm:inline-flex items-center gap-1.5 px-4 h-10 text-xs font-bold rounded-xl transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  isDarkHeader
+                    ? 'bg-white text-[#071433] hover:bg-amber-300 shadow-xs'
+                    : 'text-[#0956e8] hover:text-white bg-white hover:bg-[#0956e8] border border-[#0956e8]/30 hover:border-[#0956e8] shadow-2xs'
+                }`}
               >
                 <span>تسجيل الدخول</span>
               </button>

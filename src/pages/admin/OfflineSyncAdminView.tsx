@@ -30,6 +30,7 @@ import {
   X,
 } from 'lucide-react';
 import { offlineSync } from '../../services/offline_sync';
+import { diffRecordFields, isFalsePositiveConflict } from '../../services/offline_sync_core';
 import { backupRestore } from '../../services/backup_restore';
 import { localDb } from '../../services/local_db';
 import { aiService } from '../../services/ai';
@@ -61,6 +62,7 @@ export const OfflineSyncAdminView: React.FC = () => {
   const [mergeDraft, setMergeDraft] = useState<Record<string, any>>({});
   const [mergeError, setMergeError] = useState<string | null>(null);
   const [resolvingId, setResolvingId] = useState<string | null>(null);
+  const [bulkResolvingConflicts, setBulkResolvingConflicts] = useState(false);
 
   const loadTelemetry = async (includeCloud = false) => {
     try {
@@ -244,6 +246,43 @@ export const OfflineSyncAdminView: React.FC = () => {
       }
     } finally {
       setResolvingId(null);
+    }
+  };
+
+  const handleBulkFilterAndResolve = async (
+    mode: 'false_positives_only' | 'resolve_all_remote' | 'resolve_all_local'
+  ) => {
+    setBulkResolvingConflicts(true);
+    try {
+      const res = await offlineSync.filterAndResolveConflicts(mode);
+      await loadData();
+      await loadTelemetry(false);
+      if (mode === 'false_positives_only') {
+        showSyncToast(
+          res.dismissedFalsePositives > 0
+            ? `تمت تصفية واستبعاد ${res.dismissedFalsePositives} تعارضاً وهمياً (فراغات أو عدادات مشاهدات فقط) بنجاح.`
+            : 'لا توجد تعارضات وهمية حالياً؛ كافة التعارضات المفتوحة تحتوي على فروقات تحريرية فعلية.',
+          'success'
+        );
+      } else {
+        const totalHandled = res.dismissedFalsePositives + res.resolvedRemaining;
+        showSyncToast(
+          totalHandled > 0
+            ? `تمت تصفية ${res.dismissedFalsePositives} تعارضاً وهمياً وحسم ${res.resolvedRemaining} تعارضاً متبقياً ومزامنة ${res.syncedToCloudCount} سجل مع السحابة.`
+            : 'جميع التعارضات محسومة بالفعل.',
+          res.failedCount > 0 ? 'warning' : 'success'
+        );
+      }
+    } finally {
+      setBulkResolvingConflicts(false);
+    }
+  };
+
+  const handleClearResolvedConflicts = async () => {
+    const removed = await offlineSync.clearResolvedConflicts();
+    await loadData();
+    if (removed > 0) {
+      showSyncToast(`تم تنظيف ${removed} سجل تعارض محلول من القائمة المحلية.`, 'success');
     }
   };
 
@@ -904,6 +943,75 @@ export const OfflineSyncAdminView: React.FC = () => {
       {/* Tab 2: التعارضات */}
       {activeTab === 'conflicts' && (
         <div className="space-y-4">
+          {conflicts.length > 0 && (() => {
+            const openConflicts = conflicts.filter((c) => !c.resolution);
+            const falsePositiveCount = openConflicts.filter((c) => isFalsePositiveConflict(c)).length;
+            const resolvedCount = conflicts.length - openConflicts.length;
+
+            return (
+              <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-xs">
+                <div className="space-y-0.5 text-xs">
+                  <div className="font-black text-slate-900 flex flex-wrap items-center gap-2">
+                    <span>إدارة وحسم تعارضات المزامنة</span>
+                    <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">
+                      مفتوحة: {openConflicts.length}
+                    </span>
+                    {falsePositiveCount > 0 && (
+                      <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">
+                        وهمية (فارغ/مشاهدات فقط): {falsePositiveCount}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-slate-500">
+                    تم تفعيل تطبيع القيم الفارغة واستثناء عدادات المشاهدات تلقائياً. يمكنك تصفية وحسم أي تعارضات متبقية بضغطة واحدة.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {falsePositiveCount > 0 && (
+                    <button
+                      type="button"
+                      disabled={bulkResolvingConflicts}
+                      onClick={() => handleBulkFilterAndResolve('false_positives_only')}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer disabled:opacity-50"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                      <span>تصفية الوهمية فقط ({falsePositiveCount})</span>
+                    </button>
+                  )}
+
+                  {openConflicts.length > 0 && (
+                    <button
+                      type="button"
+                      disabled={bulkResolvingConflicts}
+                      onClick={() => handleBulkFilterAndResolve('resolve_all_remote')}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-blue-700 hover:bg-blue-800 shadow-xs transition cursor-pointer disabled:opacity-50"
+                    >
+                      <CheckCircle2 className={`w-3.5 h-3.5 ${bulkResolvingConflicts ? 'animate-spin' : ''}`} />
+                      <span>
+                        {bulkResolvingConflicts
+                          ? 'جاري التصفية والحسم...'
+                          : `تصفية وحسم جميع التعارضات المتبقية بضغطة واحدة (${openConflicts.length})`}
+                      </span>
+                    </button>
+                  )}
+
+                  {resolvedCount > 0 && (
+                    <button
+                      type="button"
+                      disabled={bulkResolvingConflicts}
+                      onClick={handleClearResolvedConflicts}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-rose-700 bg-white hover:bg-rose-50 border border-slate-200 transition cursor-pointer disabled:opacity-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>مسح المحلولة ({resolvedCount})</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
+
           {conflicts.length === 0 ? (
             <EmptyState
               icon={CheckCircle2}
@@ -917,11 +1025,19 @@ export const OfflineSyncAdminView: React.FC = () => {
               const localObj = conf.localVersion && typeof conf.localVersion === 'object' ? conf.localVersion : {};
               const remoteObj = conf.remoteVersion && typeof conf.remoteVersion === 'object' ? conf.remoteVersion : {};
               const mergeKeys = Array.from(new Set([...Object.keys(remoteObj), ...Object.keys(localObj)]));
+              const genuineChangedFields = diffRecordFields(localObj, remoteObj);
+              const isFalsePositive = !conf.resolution && isFalsePositiveConflict(conf);
 
               return (
                 <div
                   key={conf.id}
-                  className="bg-white rounded-3xl border border-amber-200 p-6 shadow-xs space-y-4"
+                  className={`bg-white rounded-3xl border p-6 shadow-xs space-y-4 ${
+                    conf.resolution
+                      ? 'border-emerald-200/80 opacity-85'
+                      : isFalsePositive
+                      ? 'border-slate-200'
+                      : 'border-amber-200'
+                  }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -929,6 +1045,11 @@ export const OfflineSyncAdminView: React.FC = () => {
                         <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-md">
                           تعارض في جدول: {conf.table}
                         </span>
+                        {isFalsePositive && (
+                          <span className="text-[10px] font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-md">
+                            تعارض وهمي (فراغ / عداد مشاهدات فقط)
+                          </span>
+                        )}
                         <span className="text-[10px] font-mono text-slate-400" dir="ltr">
                           #{conf.recordId}
                         </span>
@@ -936,6 +1057,14 @@ export const OfflineSyncAdminView: React.FC = () => {
                       <h4 className="text-sm font-bold text-slate-900 mt-1">{conf.recordTitle}</h4>
                       {conf.reason && (
                         <p className="text-[11px] text-amber-800 mt-0.5">{conf.reason}</p>
+                      )}
+                      {genuineChangedFields.length > 0 && (
+                        <p className="text-[11px] text-slate-500 mt-1">
+                          الحقول المختلفة فعلياً:{' '}
+                          <span className="font-mono font-bold text-blue-700" dir="ltr">
+                            {genuineChangedFields.join(', ')}
+                          </span>
+                        </p>
                       )}
                     </div>
 

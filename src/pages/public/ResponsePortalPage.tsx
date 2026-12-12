@@ -26,6 +26,7 @@ import { dbPhase2 } from '../../services/db_phase2';
 import { authService } from '../../services/auth';
 import { getSupabaseClient } from '../../services/supabase';
 import { RequestType, ServiceRequest } from '../../types/phase2';
+import { PrivacyNoticeLink } from '../../components/PrivacyNoticeLink';
 
 interface ResponsePortalPageProps {
   onNavigate: (path: string) => void;
@@ -637,6 +638,11 @@ export const ResponsePortalPage: React.FC<ResponsePortalPageProps> = ({ onNaviga
                   <span>{submitError}</span>
                 </div>
               )}
+
+              <PrivacyNoticeLink
+                actionLabel="بإرسال هذا الطلب"
+                onNavigate={onNavigate}
+              />
 
               <div className="pt-4 border-t border-slate-100 flex justify-end">
                 <button

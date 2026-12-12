@@ -9,8 +9,9 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { Award, Star, Sparkles } from 'lucide-react';
+import { Award, Star, Sparkles, HeartHandshake } from 'lucide-react';
 import { saasService } from '../../services/saas';
+import { dbPhase2 } from '../../services/db_phase2';
 import { EmptyState } from '../../components/EmptyState';
 import { ImpactMakerItem } from '../../types/phase3';
 import { RichTextTokens } from '../../components/RichTextTokens';
@@ -25,15 +26,19 @@ export const ImpactMakersPage: React.FC<ImpactMakersPageProps> = ({ onNavigate }
   const [items, setItems] = useState<ImpactMakerItem[]>(() =>
     normalizeImpactMakersList(saasService.getImpactMakers())
   );
+  const [publishedStories, setPublishedStories] = useState<any[]>(() =>
+    dbPhase2.getPublishedImpactStories()
+  );
   const medaledItems = items.filter((i) => Boolean(i?.has_social_medal));
 
   useEffect(() => {
     const syncLocal = () => {
       setItems(normalizeImpactMakersList(saasService.getImpactMakers()));
+      setPublishedStories(dbPhase2.getPublishedImpactStories());
     };
     const handleP2Update = (ev: Event) => {
       const table = (ev as CustomEvent)?.detail?.table;
-      if (!table || table === 'impact_makers') {
+      if (!table || table === 'impact_makers' || table === 'impact_reports') {
         syncLocal();
       }
     };
@@ -161,6 +166,23 @@ export const ImpactMakersPage: React.FC<ImpactMakersPageProps> = ({ onNavigate }
                         {(Number(maker.beneficiaries_served ?? 0) || 0).toLocaleString('ar-SA')} مستفيد
                       </strong>
                     </div>
+
+                    {(() => {
+                      const linkedCount = publishedStories.filter(
+                        (s) => s.impact_maker_id === maker.id
+                      ).length;
+                      if (linkedCount === 0) return null;
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => onNavigate('/impact')}
+                          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold border border-emerald-200 transition cursor-pointer"
+                        >
+                          <HeartHandshake className="w-3.5 h-3.5" />
+                          <span>استعراض {linkedCount} قصة أثر موثقة</span>
+                        </button>
+                      );
+                    })()}
                   </div>
                 ))}
               </div>

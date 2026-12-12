@@ -352,11 +352,11 @@ export const MediaAndPodcastSection: React.FC<MediaAndPodcastSectionProps> = ({ 
         <article
           key={item.id}
           onClick={() => handleOpenArticle(item)}
-          className={`group relative shrink-0 w-[min(285px,calc(100vw-2.5rem))] sm:w-[310px] md:w-[330px] bg-gradient-to-b from-[#083ea8]/95 to-[#062b78]/95 hover:from-[#0a48c2] hover:to-[#07338f] backdrop-blur-xl border ${
+          className={`group relative shrink-0 w-[min(285px,calc(100vw-2.5rem))] sm:w-[310px] md:w-[330px] bg-white/[0.06] hover:bg-white/[0.11] backdrop-blur-xl border ${
             item.is_featured
               ? 'border-[#e5b842]/80 hover:border-[#f0ca5c] ring-1 ring-[#e5b842]/35'
-              : 'border-blue-300/30 hover:border-[#e5b842]/65'
-          } rounded-3xl overflow-hidden transition-all duration-300 shadow-xl hover:shadow-2xl hover:-translate-y-1.5 cursor-pointer snap-start flex flex-col justify-between`}
+              : 'border-white/15 hover:border-[#e5b842]/55'
+          } rounded-2xl sm:rounded-3xl overflow-hidden transition-all duration-300 shadow-xl hover:shadow-2xl hover:-translate-y-1 cursor-pointer snap-start flex flex-col justify-between`}
         >
           <div>
             {/* Framed Gallery Stage (Unified 4:3 Ratio Without Cropping) */}
@@ -469,11 +469,11 @@ export const MediaAndPodcastSection: React.FC<MediaAndPodcastSectionProps> = ({ 
       <div
         key={item.id}
         onClick={() => handleOpenArticle(item)}
-        className={`group relative shrink-0 w-[min(275px,calc(100vw-2.5rem))] sm:w-[325px] md:w-[340px] bg-[#083ca3]/90 hover:bg-[#0a46bd] backdrop-blur-xl border ${
+        className={`group relative shrink-0 w-[min(275px,calc(100vw-2.5rem))] sm:w-[325px] md:w-[340px] bg-white/[0.06] hover:bg-white/[0.11] backdrop-blur-xl border ${
           item.is_featured
-            ? 'border-amber-400/75 hover:border-amber-300 ring-1 ring-amber-400/35'
-            : 'border-blue-400/35 hover:border-blue-300/70'
-        } rounded-3xl overflow-hidden transition-all duration-300 shadow-xl hover:shadow-2xl hover:-translate-y-1.5 cursor-pointer snap-start flex flex-col justify-between ${
+            ? 'border-[#e5b842]/80 hover:border-[#f0ca5c] ring-1 ring-[#e5b842]/35'
+            : 'border-white/15 hover:border-[#e5b842]/55'
+        } rounded-2xl sm:rounded-3xl overflow-hidden transition-all duration-300 shadow-xl hover:shadow-2xl hover:-translate-y-1 cursor-pointer snap-start flex flex-col justify-between ${
           isPlaying ? 'ring-2 ring-amber-400 shadow-amber-500/20' : ''
         }`}
       >
@@ -712,7 +712,7 @@ export const MediaAndPodcastSection: React.FC<MediaAndPodcastSectionProps> = ({ 
     return (
       <div
         key={`video-ad-${ad.id}`}
-        className="group relative shrink-0 w-[275px] sm:w-[325px] md:w-[340px] bg-[#083ca3]/90 hover:bg-[#0a46bd] backdrop-blur-xl border border-amber-400/55 hover:border-amber-300 rounded-3xl overflow-hidden transition-all duration-300 shadow-xl hover:shadow-2xl hover:-translate-y-1.5 snap-start flex flex-col justify-between ad-animate-entrance ad-glow-frame"
+        className="group relative shrink-0 w-[275px] sm:w-[325px] md:w-[340px] bg-white/[0.06] hover:bg-white/[0.11] backdrop-blur-xl border border-[#e5b842]/55 hover:border-[#e5b842] rounded-2xl sm:rounded-3xl overflow-hidden transition-all duration-300 shadow-xl hover:shadow-2xl hover:-translate-y-1 snap-start flex flex-col justify-between ad-animate-entrance ad-glow-frame"
       >
         <div>
           <div className="relative aspect-video w-full bg-[#05276b] overflow-hidden">
@@ -842,7 +842,7 @@ export const MediaAndPodcastSection: React.FC<MediaAndPodcastSectionProps> = ({ 
       return (
         <section
           aria-label="جاري تحميل المنبر الإعلامي"
-          className="py-10 sm:py-16 bg-gradient-to-br from-[#0b56e8] via-[#083494] to-[#051a4c] text-white border-t border-blue-400/25"
+          className="py-12 sm:py-18 bg-gradient-to-br from-[#062d7a] via-[#051e57] to-[#04194a] text-white border-t border-[#c59b27]/25"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div className="h-8 w-52 rounded-xl skeleton-shimmer-dark" />
@@ -879,17 +879,18 @@ export const MediaAndPodcastSection: React.FC<MediaAndPodcastSectionProps> = ({ 
   return (
     <section
       id="media-podcast-section"
-      className="py-10 sm:py-16 bg-gradient-to-br from-[#0b56e8] via-[#083494] to-[#051a4c] text-white relative overflow-hidden border-t border-blue-400/25"
+      className="py-12 sm:py-18 bg-gradient-to-br from-[#062d7a] via-[#051e57] to-[#04194a] text-white relative overflow-hidden border-t border-[#c59b27]/25"
     >
-      {/* Background Glow */}
-      <div className="absolute top-1/4 right-0 w-96 h-96 bg-[#0956e8]/25 rounded-full blur-3xl pointer-events-none" />
+      {/* Editorial Grid & Background Glow */}
+      <div className="absolute inset-0 editorial-grid-bg opacity-65 pointer-events-none" />
+      <div className="absolute top-1/4 right-0 w-96 h-96 bg-[#0956e8]/20 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-1/4 left-0 w-96 h-96 bg-[#c59b27]/12 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8 sm:space-y-10">
         {/* Section Header */}
         <div className="pb-5 border-b border-white/15 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 sm:gap-3 text-right">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#0956e8] border border-[#e5b842]/50 text-[#e5b842] flex items-center justify-center shadow-md shrink-0">
+          <div className="flex items-center gap-3 text-right">
+            <div className="w-9 h-9 rounded-xl bg-[#04194a]/90 border border-[#e5b842]/50 text-[#e5b842] flex items-center justify-center shadow-md shrink-0">
               <Radio className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
             </div>
             <div>
@@ -909,8 +910,8 @@ export const MediaAndPodcastSection: React.FC<MediaAndPodcastSectionProps> = ({ 
                 );
               })()}
               <div className="flex items-center gap-1 mt-1.5">
-                <span className="w-8 h-0.5 sm:h-1 rounded-full bg-[#c59b27]" />
-                <span className="w-3.5 h-0.5 sm:h-1 rounded-full bg-blue-400" />
+                <span className="w-8 h-0.5 rounded-full bg-[#e5b842]" />
+                <span className="w-3.5 h-0.5 rounded-full bg-blue-400" />
               </div>
             </div>
           </div>

@@ -31,6 +31,7 @@ import { dbPhase2 } from '../../services/db_phase2';
 import { authService } from '../../services/auth';
 import { usePhase2Data } from '../../hooks/usePhase2Data';
 import { OpportunityType, VolunteerOpportunity } from '../../types/phase2';
+import { PrivacyNoticeLink } from '../../components/PrivacyNoticeLink';
 import {
   VOLUNTEER_TYPE_LABELS,
   EVENT_TYPE_LABELS,
@@ -1103,6 +1104,12 @@ export const VolunteerOpportunitiesPage: React.FC<VolunteerOpportunitiesPageProp
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-[#0956e8] outline-none resize-none"
                   />
                 </div>
+
+                <PrivacyNoticeLink
+                  actionLabel="بإرسال طلب التطوع"
+                  onNavigate={onNavigate}
+                  onBeforeNavigate={() => setApplyOpp(null)}
+                />
 
                 <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
                   <button

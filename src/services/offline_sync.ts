@@ -827,71 +827,170 @@ class OfflineSyncService {
 
   public async saveConflict(conflict: ConflictRecord): Promise<ConflictRecord> {
     try {
-      const existing = await localDb.conflicts
+      const canonicalTable = resolveCanonicalTable(conflict.table);
+      const normalizedRecordId = String(conflict.recordId || conflict.id);
+      const incomingLocalHash = computeRecordContentHash(conflict.localVersion || {});
+      const incomingRemoteHash = computeRecordContentHash(conflict.remoteVersion || {});
+
+      const existingForRecord = await localDb.conflicts
         .filter(
           (c) =>
-            !c.resolution &&
-            resolveCanonicalTable(c.table) === resolveCanonicalTable(conflict.table) &&
-            c.recordId === conflict.recordId
+            resolveCanonicalTable(c.table) === canonicalTable &&
+            String(c.recordId) === normalizedRecordId
         )
-        .first()
-        .catch(() => undefined);
+        .toArray()
+        .catch(() => [] as ConflictRecord[]);
 
-      const targetConflict: ConflictRecord = existing
+      const existingUnresolved = existingForRecord.find((c) => !c.resolution);
+      const existingIdentical = existingForRecord.find(
+        (c) =>
+          computeRecordContentHash(c.localVersion || {}) === incomingLocalHash &&
+          computeRecordContentHash(c.remoteVersion || {}) === incomingRemoteHash
+      );
+
+      // إذا كان التعارض مطابقاً تماماً لتعارض مسجل مسبقاً (قيد الانتظار أو محلول بنفس البيانات) لا نكرر الإدراج
+      if (existingIdentical && (!existingUnresolved || existingIdentical.id === existingUnresolved.id)) {
+        return existingIdentical;
+      }
+
+      let payloadChanged = true;
+      if (existingUnresolved) {
+        const prevLocalHash = computeRecordContentHash(existingUnresolved.localVersion || {});
+        const prevRemoteHash = computeRecordContentHash(existingUnresolved.remoteVersion || {});
+        payloadChanged = prevLocalHash !== incomingLocalHash || prevRemoteHash !== incomingRemoteHash;
+      }
+
+      const targetConflict: ConflictRecord = existingUnresolved
         ? {
-            ...existing,
+            ...existingUnresolved,
             localVersion: conflict.localVersion,
             remoteVersion: conflict.remoteVersion,
             localTimestamp: conflict.localTimestamp,
             remoteTimestamp: conflict.remoteTimestamp,
-            reason: conflict.reason || existing.reason,
+            reason: conflict.reason || existingUnresolved.reason,
           }
         : conflict;
 
-      await localDb.conflicts.put(targetConflict);
-      this.notifySyncListeners();
-      this.broadcastChange('QUEUE_UPDATED');
+      if (!existingUnresolved || payloadChanged || targetConflict.reason !== existingUnresolved.reason) {
+        await localDb.conflicts.put(targetConflict);
+        this.notifySyncListeners();
+        this.broadcastChange('QUEUE_UPDATED');
+      }
 
-      if (this.isOnline() && !targetConflict.remoteRowId) {
+      if (this.isOnline()) {
         const supabase = getSupabaseClient();
         const conflictPayload = {
-          table_name: resolveCanonicalTable(targetConflict.table),
-          record_id: targetConflict.recordId || targetConflict.id,
+          table_name: canonicalTable,
+          record_id: normalizedRecordId,
           client_data: targetConflict.localVersion || {},
           server_data: targetConflict.remoteVersion || {},
           resolution_status: 'pending',
           created_at: new Date().toISOString(),
         };
-        let remoteRowId: string | undefined;
+
+        let remoteRowId = targetConflict.remoteRowId;
+        let skipRemoteInsert = false;
 
         if (supabase) {
           try {
-            const { data, error } = await supabase
-              .from('offline_sync_conflicts')
-              .insert(conflictPayload)
-              .select('id')
-              .maybeSingle();
-            if (!error && data?.id) remoteRowId = String(data.id);
-          } catch {}
-        }
+            if (!remoteRowId) {
+              const { data: existingRemoteRows } = await supabase
+                .from('offline_sync_conflicts')
+                .select('id, client_data, server_data, resolution_status')
+                .eq('table_name', canonicalTable)
+                .eq('record_id', normalizedRecordId)
+                .order('created_at', { ascending: false })
+                .limit(10);
 
-        if (!remoteRowId && typeof fetch !== 'undefined') {
-          try {
-            const headers = await this.buildSyncApiHeaders(supabase);
-            const res = await fetch('/api/content/offline_sync_conflicts', {
-              method: 'POST',
-              headers,
-              credentials: 'include',
-              body: JSON.stringify(conflictPayload),
-            });
-            if (res.ok) {
-              const json = await res.json().catch(() => null);
-              if (json?.data?.id) remoteRowId = String(json.data.id);
+              if (Array.isArray(existingRemoteRows) && existingRemoteRows.length > 0) {
+                const pendingRemote = existingRemoteRows.find(
+                  (r: any) => !r.resolution_status || r.resolution_status === 'pending'
+                );
+                const identicalRemote = existingRemoteRows.find(
+                  (r: any) =>
+                    computeRecordContentHash(r.client_data || {}) === incomingLocalHash &&
+                    computeRecordContentHash(r.server_data || {}) === incomingRemoteHash
+                );
+
+                if (identicalRemote?.id) {
+                  remoteRowId = String(identicalRemote.id);
+                  skipRemoteInsert = true;
+                } else if (pendingRemote?.id) {
+                  remoteRowId = String(pendingRemote.id);
+                  skipRemoteInsert = true;
+                  await supabase
+                    .from('offline_sync_conflicts')
+                    .update({
+                      client_data: conflictPayload.client_data,
+                      server_data: conflictPayload.server_data,
+                    })
+                    .eq('id', pendingRemote.id);
+                }
+              }
+            } else if (payloadChanged) {
+              skipRemoteInsert = true;
+              await supabase
+                .from('offline_sync_conflicts')
+                .update({
+                  client_data: conflictPayload.client_data,
+                  server_data: conflictPayload.server_data,
+                })
+                .eq('id', remoteRowId);
+            } else {
+              skipRemoteInsert = true;
+            }
+
+            if (!skipRemoteInsert && !remoteRowId) {
+              const { data, error } = await supabase
+                .from('offline_sync_conflicts')
+                .insert(conflictPayload)
+                .select('id')
+                .maybeSingle();
+              if (!error && data?.id) remoteRowId = String(data.id);
             }
           } catch {}
         }
 
-        if (remoteRowId) {
+        if (!remoteRowId && !skipRemoteInsert && typeof fetch !== 'undefined') {
+          try {
+            const headers = await this.buildSyncApiHeaders(supabase);
+            const listRes = await fetch('/api/content/offline_sync_conflicts', {
+              headers,
+              credentials: 'include',
+            });
+            if (listRes.ok) {
+              const listJson = await listRes.json().catch(() => null);
+              const rows = Array.isArray(listJson?.data) ? listJson.data : [];
+              const matchingRemote = rows.find(
+                (r: any) =>
+                  resolveCanonicalTable(String(r.table_name || '')) === canonicalTable &&
+                  String(r.record_id || '') === normalizedRecordId &&
+                  ((!r.resolution_status || r.resolution_status === 'pending') ||
+                    (computeRecordContentHash(r.client_data || {}) === incomingLocalHash &&
+                      computeRecordContentHash(r.server_data || {}) === incomingRemoteHash))
+              );
+              if (matchingRemote?.id) {
+                remoteRowId = String(matchingRemote.id);
+                skipRemoteInsert = true;
+              }
+            }
+
+            if (!skipRemoteInsert && !remoteRowId) {
+              const res = await fetch('/api/content/offline_sync_conflicts', {
+                method: 'POST',
+                headers,
+                credentials: 'include',
+                body: JSON.stringify(conflictPayload),
+              });
+              if (res.ok) {
+                const json = await res.json().catch(() => null);
+                if (json?.data?.id) remoteRowId = String(json.data.id);
+              }
+            }
+          } catch {}
+        }
+
+        if (remoteRowId && targetConflict.remoteRowId !== remoteRowId) {
           targetConflict.remoteRowId = remoteRowId;
           await localDb.conflicts.put(targetConflict).catch(() => {});
         }

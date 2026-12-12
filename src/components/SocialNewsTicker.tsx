@@ -375,11 +375,11 @@ export const SocialNewsTicker: React.FC<SocialNewsTickerProps> = ({ onNavigate, 
       <section
         id="social-news-ticker-section"
         aria-label="شريط أخبار الاجتماعية"
-        className={`w-full bg-gradient-to-r from-[#061b48] via-[#0a2763] to-[#061b48] text-white border-y border-blue-400/25 shadow-inner relative overflow-hidden select-none py-1.5 sm:py-2.5 ${className}`}
+        className={`w-full bg-gradient-to-r from-[#04194a] via-[#07286d] to-[#04194a] text-white border-y border-white/10 shadow-inner relative overflow-hidden select-none py-1.5 sm:py-2.5 ${className}`}
       >
-        <div className="max-w-7xl mx-auto px-2 sm:px-4 flex items-center gap-1.5 sm:gap-3">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center gap-2 sm:gap-3">
           {/* 1. بادج شريط الأخبار فائق التجاوب والمخصص إدارياً */}
-          <div className="shrink-0 flex items-center gap-1.5 sm:gap-2 bg-[#1666eb] hover:bg-[#1e74ff] border border-blue-400/50 rounded-xl px-2.5 sm:px-3 py-1 sm:py-1.5 transition shadow-xs">
+          <div className="shrink-0 flex items-center gap-1.5 sm:gap-2 bg-[#0956e8] hover:bg-[#1363f5] border border-[#e5b842]/45 rounded-lg px-2.5 sm:px-3 py-1 sm:py-1.5 transition shadow-xs">
             <BrandIcon
               className="w-3.5 h-3.5 shrink-0"
               style={{ color: tickerBrand.text_color }}
@@ -407,8 +407,8 @@ export const SocialNewsTicker: React.FC<SocialNewsTickerProps> = ({ onNavigate, 
             onTouchStart={() => pauseOnHoverEnabled && setIsPaused(true)}
             onTouchEnd={() => pauseOnHoverEnabled && setIsPaused(false)}
           >
-            <div className="absolute left-0 top-0 bottom-0 w-3 sm:w-6 bg-gradient-to-r from-[#061b48] to-transparent z-10 pointer-events-none" />
-            <div className="absolute right-0 top-0 bottom-0 w-3 sm:w-6 bg-gradient-to-l from-[#061b48] to-transparent z-10 pointer-events-none" />
+            <div className="absolute left-0 top-0 bottom-0 w-4 sm:w-8 bg-gradient-to-r from-[#04194a] to-transparent z-10 pointer-events-none" />
+            <div className="absolute right-0 top-0 bottom-0 w-4 sm:w-8 bg-gradient-to-l from-[#04194a] to-transparent z-10 pointer-events-none" />
 
             {duplicatedEntries.length === 0 ? (
               <div className="text-[11px] sm:text-xs text-blue-100 py-1 text-center">

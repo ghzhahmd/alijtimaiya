@@ -9,6 +9,7 @@
 
 import Dexie, { type Table } from 'dexie';
 import { Advertisement, AdPlacement, ConflictRecord, OfflineAttachment } from '../types/phase3';
+import { isFalsePositiveConflict, normalizeEmptyStringsToNull } from './offline_sync_core';
 
 export interface LocalAd extends Advertisement {
   deleted_at?: string | null;
@@ -66,6 +67,10 @@ export function reportIdbError(context: string, err: unknown): void {
   }
 }
 
+export function normalizeSyncRecord<T extends Record<string, any>>(record: T): T {
+  return normalizeEmptyStringsToNull(record);
+}
+
 export class AlIjtimaiahDexieDB extends Dexie {
   ads!: Table<LocalAd, string>;
   recycle_bin!: Table<LocalRecycleItem, string>;
@@ -96,3 +101,25 @@ export class AlIjtimaiahDexieDB extends Dexie {
 }
 
 export const localDb = new AlIjtimaiahDexieDB();
+
+/**
+ * تصفية وإزالة التعارضات الوهمية من المخزن المحلي (عندما يكون الاختلاف "" مقابل null أو views_count فقط)
+ */
+export async function purgeFalsePositiveLocalConflicts(): Promise<ConflictRecord[]> {
+  try {
+    const all = await localDb.conflicts.toArray();
+    const falsePositives = all.filter((c) => !c.resolution && isFalsePositiveConflict(c));
+    if (falsePositives.length === 0) return [];
+    const nowIso = new Date().toISOString();
+    for (const fp of falsePositives) {
+      fp.resolution = 'use_remote';
+      fp.resolvedBy = 'auto_false_positive_filter';
+      fp.resolvedAt = nowIso;
+      await localDb.conflicts.put(fp).catch(() => {});
+    }
+    return falsePositives;
+  } catch (err) {
+    reportIdbError('purgeFalsePositiveLocalConflicts', err);
+    return [];
+  }
+}

@@ -29,6 +29,7 @@ import { authService } from '../../services/auth';
 import { validateEmail } from '../../utils/emailValidator';
 import { EmptyState } from '../../components/EmptyState';
 import { RichTextTokens } from '../../components/RichTextTokens';
+import { PrivacyNoticeLink } from '../../components/PrivacyNoticeLink';
 import {
   extractVimeoEmbedUrl,
   extractYouTubeEmbedUrl,
@@ -593,6 +594,11 @@ export const DynamicPageView: React.FC<DynamicPageViewProps> = ({ slug, onNaviga
                     className="w-full px-4 py-3 text-sm sm:text-[13px] rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 resize-y min-h-[120px] transition leading-relaxed"
                   />
                 </div>
+
+                <PrivacyNoticeLink
+                  actionLabel="بإرسال هذه الرسالة"
+                  onNavigate={onNavigate}
+                />
 
                 <div className="pt-2">
                   <button

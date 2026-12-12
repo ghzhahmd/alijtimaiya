@@ -20,22 +20,52 @@ import {
   Search,
   ExternalLink,
   X,
+  HeartHandshake,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Award,
+  MapPin,
+  Users,
 } from 'lucide-react';
 import { dbPhase2 } from '../../services/db_phase2';
-import { TransparencyItem, SystemReport } from '../../types/phase2';
+import { saasService } from '../../services/saas';
+import { TransparencyItem, SystemReport, ImpactStoryReport, Project, Initiative } from '../../types/phase2';
+import { ImpactMakerItem } from '../../types/phase3';
 import { EmptyState } from '../../components/EmptyState';
 import { authService } from '../../services/auth';
 import { sanitizeSafeFileUrl, triggerSafeFileDownload } from '../../utils/safeUrl';
 
 export const TransparencyAdminView: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'transparency' | 'reports'>('transparency');
+  const [activeTab, setActiveTab] = useState<'transparency' | 'reports' | 'impact_stories'>('transparency');
   const [transparencyItems, setTransparencyItems] = useState<TransparencyItem[]>(() => dbPhase2.getTransparencyItems());
   const [financialReports, setFinancialReports] = useState<any[]>(() => dbPhase2.getFinancialReports());
-  const [impactReports, setImpactReports] = useState<any[]>(() => dbPhase2.getImpactReports());
+  const [impactReports, setImpactReports] = useState<ImpactStoryReport[]>(() => dbPhase2.getImpactReports());
+  const [impactMakers, setImpactMakers] = useState<ImpactMakerItem[]>(() => saasService.getImpactMakers());
+  const [projects, setProjects] = useState<Project[]>(() => dbPhase2.getProjects());
+  const [initiatives, setInitiatives] = useState<Initiative[]>(() => dbPhase2.getInitiatives());
+  const [storyFilter, setStoryFilter] = useState<'all' | 'published' | 'pending'>('all');
+  const [showStoryModal, setShowStoryModal] = useState(false);
+  const [editingStory, setEditingStory] = useState<ImpactStoryReport | null>(null);
+  const [storyType, setStoryType] = useState<'story' | 'report'>('story');
   const [impactTitle, setImpactTitle] = useState('');
+  const [storyBeneficiaryName, setStoryBeneficiaryName] = useState('');
+  const [storyLocation, setStoryLocation] = useState('');
+  const [storyImageUrl, setStoryImageUrl] = useState('');
+  const [storyImpactMakerId, setStoryImpactMakerId] = useState('');
+  const [storyProjectId, setStoryProjectId] = useState('');
+  const [storyInitiativeId, setStoryInitiativeId] = useState('');
   const [impactBeneficiaries, setImpactBeneficiaries] = useState(0);
   const [impactCost, setImpactCost] = useState(0);
+  const [storySatisfactionRate, setStorySatisfactionRate] = useState<string>('');
   const [impactSummary, setImpactSummary] = useState('');
+  const [storyText, setStoryText] = useState('');
+  const [storyVerified, setStoryVerified] = useState(false);
+  const [storyConsentApproved, setStoryConsentApproved] = useState(false);
+  const [storyPublished, setStoryPublished] = useState(false);
+  const [storyVerifiedBy, setStoryVerifiedBy] = useState('لجنة التوثيق والحوكمة');
+  const [uploadingStoryImage, setUploadingStoryImage] = useState(false);
+  const [isSavingStory, setIsSavingStory] = useState(false);
   const [reports, setReports] = useState<SystemReport[]>(() => dbPhase2.getSystemReports());
   const [liveCounters, setLiveCounters] = useState(() => dbPhase2.getPlatformLiveCounters());
   const [notice, setNotice] = useState<{ text: string; isError?: boolean } | null>(null);
@@ -93,6 +123,9 @@ export const TransparencyAdminView: React.FC = () => {
         setTransparencyItems(dbPhase2.getTransparencyItems());
         setReports(dbPhase2.getSystemReports());
         setImpactReports(dbPhase2.getImpactReports());
+        setImpactMakers(saasService.getImpactMakers());
+        setProjects(dbPhase2.getProjects());
+        setInitiatives(dbPhase2.getInitiatives());
         setLiveCounters(dbPhase2.getPlatformLiveCounters());
         const finRows = await dbPhase2.fetchFinancialReportsAsync();
         setFinancialReports(finRows);
@@ -100,24 +133,159 @@ export const TransparencyAdminView: React.FC = () => {
       .catch(() => {});
   }, []);
 
-  const handleSaveImpactReport = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!impactTitle.trim()) return;
-    const res = await dbPhase2.saveImpactReportAsync({
-      title: impactTitle.trim(),
-      beneficiaries_count: impactBeneficiaries,
-      actual_cost: impactCost,
-      summary: impactSummary.trim(),
-    });
-    setImpactReports(dbPhase2.getImpactReports());
+  const openAddStoryModal = () => {
+    setEditingStory(null);
+    setStoryType('story');
     setImpactTitle('');
+    setStoryBeneficiaryName('');
+    setStoryLocation('');
+    setStoryImageUrl('');
+    setStoryImpactMakerId('');
+    setStoryProjectId('');
+    setStoryInitiativeId('');
     setImpactBeneficiaries(0);
     setImpactCost(0);
+    setStorySatisfactionRate('');
     setImpactSummary('');
+    setStoryText('');
+    setStoryVerified(false);
+    setStoryConsentApproved(false);
+    setStoryPublished(false);
+    setStoryVerifiedBy('لجنة التوثيق والحوكمة');
+    setShowStoryModal(true);
+  };
+
+  const openEditStoryModal = (story: ImpactStoryReport) => {
+    setEditingStory(story);
+    setStoryType(story.story_type === 'report' ? 'report' : 'story');
+    setImpactTitle(story.title || '');
+    setStoryBeneficiaryName(story.beneficiary_name || '');
+    setStoryLocation(story.location || '');
+    setStoryImageUrl(story.image_url || '');
+    setStoryImpactMakerId(story.impact_maker_id || '');
+    setStoryProjectId(story.project_id || '');
+    setStoryInitiativeId(story.initiative_id || '');
+    setImpactBeneficiaries(Number(story.beneficiaries_count || 0));
+    setImpactCost(Number(story.actual_cost || 0));
+    setStorySatisfactionRate(
+      story.satisfaction_rate !== null && story.satisfaction_rate !== undefined
+        ? String(story.satisfaction_rate)
+        : ''
+    );
+    setImpactSummary(story.summary || '');
+    setStoryText(story.story_text || '');
+    setStoryVerified(Boolean(story.is_verified));
+    setStoryConsentApproved(Boolean(story.consent_approved));
+    setStoryPublished(Boolean(story.is_published));
+    setStoryVerifiedBy(story.verified_by || 'لجنة التوثيق والحوكمة');
+    setShowStoryModal(true);
+  };
+
+  const handleUploadStoryImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingStoryImage(true);
+    try {
+      const res = await dbPhase2.uploadMediaFile(file);
+      if (res.success && res.url) {
+        setStoryImageUrl(res.url);
+        setNotice({ text: 'تم رفع صورة قصة الأثر بنجاح.' });
+      } else {
+        setNotice({ text: res.message || 'تعذر رفع الصورة، يمكنك إدخال رابط https صالح.', isError: true });
+      }
+    } catch {
+      setNotice({ text: 'حدث خطأ أثناء رفع الصورة.', isError: true });
+    } finally {
+      setUploadingStoryImage(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleSaveImpactReport = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!impactTitle.trim() || isSavingStory) return;
+    if (storyPublished && (!storyVerified || !storyConsentApproved)) {
+      setNotice({
+        text: 'لا يمكن نشر قصة الأثر للعامة قبل إتمام التوثيق الميداني واعتماد تصريح الموافقة على النشر.',
+        isError: true,
+      });
+      return;
+    }
+    setIsSavingStory(true);
+    try {
+      const parsedSat = storySatisfactionRate.trim() !== '' ? Math.min(100, Math.max(0, Number(storySatisfactionRate))) : null;
+      const res = await dbPhase2.saveImpactReportAsync({
+        id: editingStory?.id,
+        story_type: storyType,
+        title: impactTitle.trim(),
+        beneficiary_name: storyBeneficiaryName.trim(),
+        location: storyLocation.trim(),
+        image_url: storyImageUrl.trim() ? sanitizeSafeFileUrl(storyImageUrl.trim()) || storyImageUrl.trim() : '',
+        impact_maker_id: storyImpactMakerId || null,
+        project_id: storyProjectId || null,
+        initiative_id: storyInitiativeId || null,
+        beneficiaries_count: impactBeneficiaries,
+        actual_cost: impactCost,
+        satisfaction_rate: parsedSat !== null && !Number.isNaN(parsedSat) ? parsedSat : null,
+        summary: impactSummary.trim(),
+        story_text: storyText.trim(),
+        is_verified: storyVerified,
+        consent_approved: storyConsentApproved,
+        is_published: Boolean(storyPublished && storyVerified && storyConsentApproved),
+        verified_by: storyVerifiedBy.trim() || 'لجنة التوثيق والحوكمة',
+      });
+      setImpactReports(dbPhase2.getImpactReports());
+      setShowStoryModal(false);
+      setEditingStory(null);
+      setImpactTitle('');
+      setImpactBeneficiaries(0);
+      setImpactCost(0);
+      setImpactSummary('');
+      setStoryText('');
+      setNotice({
+        text: res.syncedToCloud
+          ? 'تم حفظ قصة وتقرير الأثر واعتماد بيانات الحوكمة بنجاح.'
+          : 'تم حفظ قصة الأثر محلياً بانتظار المزامنة.',
+        isError: !res.syncedToCloud,
+      });
+    } finally {
+      setIsSavingStory(false);
+    }
+  };
+
+  const handleToggleStoryStage = async (
+    story: ImpactStoryReport,
+    field: 'is_verified' | 'consent_approved' | 'is_published'
+  ) => {
+    const nextVerified = field === 'is_verified' ? !story.is_verified : Boolean(story.is_verified);
+    const nextConsent = field === 'consent_approved' ? !story.consent_approved : Boolean(story.consent_approved);
+    let nextPublished = field === 'is_published' ? !story.is_published : Boolean(story.is_published);
+
+    if (field === 'is_published' && nextPublished && (!nextVerified || !nextConsent)) {
+      setNotice({
+        text: 'شرط إلزامي: يجب اعتماد «التوثيق الميداني» و«موافقة النشر» أولاً قبل نشر القصة للعامة.',
+        isError: true,
+      });
+      return;
+    }
+
+    if (!nextVerified || !nextConsent) {
+      nextPublished = false;
+    }
+
+    const res = await dbPhase2.saveImpactReportAsync({
+      ...story,
+      is_verified: nextVerified,
+      consent_approved: nextConsent,
+      is_published: nextPublished,
+      verified_at: nextVerified ? story.verified_at || new Date().toISOString() : null,
+      published_at: nextPublished ? story.published_at || new Date().toISOString() : null,
+    });
+    setImpactReports(dbPhase2.getImpactReports());
     setNotice({
       text: res.syncedToCloud
-        ? 'تم حفظ تقرير قياس الأثر في قاعدة البيانات السحابية.'
-        : 'تم حفظ تقرير قياس الأثر محلياً بانتظار المزامنة.',
+        ? 'تم تحديث حالة المراجعة والنشر بنجاح.'
+        : 'تم تحديث الحالة محلياً بانتظار المزامنة.',
       isError: !res.syncedToCloud,
     });
   };
@@ -125,8 +293,17 @@ export const TransparencyAdminView: React.FC = () => {
   const handleDeleteImpactReport = async (id: string) => {
     await dbPhase2.deleteImpactReportAsync(id);
     setImpactReports(dbPhase2.getImpactReports());
-    setNotice({ text: 'تم حذف تقرير قياس الأثر من السجل.' });
+    setNotice({ text: 'تم حذف قصة/تقرير الأثر من السجل.' });
   };
+
+  const filteredImpactStories = useMemo(() => {
+    return impactReports.filter((s) => {
+      const published = Boolean(s.is_verified && s.consent_approved && s.is_published);
+      if (storyFilter === 'published') return published;
+      if (storyFilter === 'pending') return !published;
+      return true;
+    });
+  }, [impactReports, storyFilter]);
 
   const typeLabels: Record<TransparencyItem['type'], string> = {
     financial_report: 'تقرير مالي معتمد',
@@ -459,6 +636,16 @@ export const TransparencyAdminView: React.FC = () => {
             </button>
           </div>
         )}
+        {canManage && activeTab === 'impact_stories' && (
+          <button
+            type="button"
+            onClick={openAddStoryModal}
+            className="flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-white bg-blue-700 hover:bg-blue-800 rounded-xl shadow-xs transition cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>توثيق قصة أثر جديدة</span>
+          </button>
+        )}
       </div>
 
       {/* Live Transparency Board */}
@@ -504,6 +691,14 @@ export const TransparencyAdminView: React.FC = () => {
           }`}
         >
           وثائق الشفافية والتقارير المالية ({transparencyItems.length + financialReports.length})
+        </button>
+        <button
+          onClick={() => setActiveTab('impact_stories')}
+          className={`px-4 py-2 text-xs font-bold rounded-lg transition whitespace-nowrap cursor-pointer ${
+            activeTab === 'impact_stories' ? 'bg-white text-blue-700 shadow-xs' : 'text-slate-600'
+          }`}
+        >
+          قصص وتقارير الأثر ({impactReports.length})
         </button>
         <button
           onClick={() => setActiveTab('reports')}
@@ -721,7 +916,7 @@ export const TransparencyAdminView: React.FC = () => {
             </div>
           )}
         </div>
-      ) : (
+      ) : activeTab === 'reports' ? (
         /* Report Generator Tab */
         <div className="space-y-6">
           <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -814,79 +1009,219 @@ export const TransparencyAdminView: React.FC = () => {
             </div>
           )}
 
-          {/* Impact Reports (impact_reports) Section */}
+          {/* Impact Stories & Reports Management */}
           <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900">تقارير قياس الأثر التنموي (impact_reports)</h3>
-              <span className="text-[11px] font-mono text-slate-400">{impactReports.length} تقرير</span>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">قصص وتقارير الأثر الميداني (impact_reports)</h3>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  لا تظهر القصة في الواجهة العامة إلا بعد إتمام التوثيق الميداني + تصريح النشر + التفعيل للعامة.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('impact_stories')}
+                className="px-3.5 py-2 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-xl transition cursor-pointer"
+              >
+                فتح لوحة مراجعة واعتماد قصص الأثر ({impactReports.length})
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {activeTab === 'impact_stories' && (
+        <div className="space-y-5">
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <button
+                type="button"
+                onClick={() => setStoryFilter('all')}
+                className={`px-3 py-1.5 rounded-xl font-bold cursor-pointer ${
+                  storyFilter === 'all' ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700'
+                }`}
+              >
+                الكل ({impactReports.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setStoryFilter('published')}
+                className={`px-3 py-1.5 rounded-xl font-bold cursor-pointer ${
+                  storyFilter === 'published' ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-700'
+                }`}
+              >
+                منشورة للعامة ({impactReports.filter((r) => r.is_verified && r.consent_approved && r.is_published).length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setStoryFilter('pending')}
+                className={`px-3 py-1.5 rounded-xl font-bold cursor-pointer ${
+                  storyFilter === 'pending' ? 'bg-amber-600 text-white' : 'bg-slate-100 text-slate-700'
+                }`}
+              >
+                قيد المراجعة / غير منشورة (
+                {impactReports.filter((r) => !(r.is_verified && r.consent_approved && r.is_published)).length})
+              </button>
             </div>
             {canManage && (
-              <form onSubmit={handleSaveImpactReport} className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-                <input
-                  type="text"
-                  required
-                  value={impactTitle}
-                  onChange={(e) => setImpactTitle(e.target.value)}
-                  placeholder="عنوان تقرير الأثر *"
-                  className="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold"
-                />
-                <input
-                  type="number"
-                  min={0}
-                  value={impactBeneficiaries}
-                  onChange={(e) => setImpactBeneficiaries(Math.max(0, Number(e.target.value) || 0))}
-                  placeholder="عدد المستفيدين"
-                  className="px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono"
-                />
-                <input
-                  type="number"
-                  min={0}
-                  value={impactCost}
-                  onChange={(e) => setImpactCost(Math.max(0, Number(e.target.value) || 0))}
-                  placeholder="التكلفة الفعلية"
-                  className="px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono"
-                />
-                <input
-                  type="text"
-                  value={impactSummary}
-                  onChange={(e) => setImpactSummary(e.target.value)}
-                  placeholder="ملخص المخرجات والأثر المتحقق..."
-                  className="sm:col-span-3 px-3 py-2 rounded-xl border border-slate-300 bg-white"
-                />
-                <button
-                  type="submit"
-                  className="px-4 py-2 font-bold text-white bg-blue-700 hover:bg-blue-800 rounded-xl cursor-pointer"
-                >
-                  توثيق تقرير الأثر
-                </button>
-              </form>
-            )}
-            {impactReports.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {impactReports.map((ir) => (
-                  <div key={ir.id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs flex items-start justify-between gap-2">
-                    <div className="space-y-1">
-                      <h4 className="font-bold text-slate-900">{ir.title}</h4>
-                      <p className="text-[11px] text-slate-600">{ir.summary || 'تقرير قياس أثر معتمد'}</p>
-                      <div className="flex gap-3 font-mono text-[11px] text-blue-700">
-                        <span>المستفيدون: {Number(ir.beneficiaries_count || 0).toLocaleString('ar-SA')}</span>
-                        <span>التكلفة: {Number(ir.actual_cost || 0).toLocaleString('ar-SA')} ر.س</span>
-                      </div>
-                    </div>
-                    {canManage && (
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteImpactReport(ir.id)}
-                        className="p-1 text-rose-500 hover:bg-rose-50 rounded-lg cursor-pointer shrink-0"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
+              <button
+                type="button"
+                onClick={openAddStoryModal}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-blue-700 hover:bg-blue-800 rounded-xl cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>إضافة قصة أثر جديدة</span>
+              </button>
             )}
           </div>
+
+          {filteredImpactStories.length === 0 ? (
+            <EmptyState
+              icon={HeartHandshake}
+              title={
+                impactReports.length === 0
+                  ? 'لا توجد قصص أثر مسجلة بعد'
+                  : 'لا توجد قصص مطابقة للتصفية الحالية'
+              }
+              description="وثّق قصص التحول الواقعية مع تأكيد التحقق الميداني وتصريح الموافقة على النشر قبل إظهارها للزوار."
+              actionText={canManage && impactReports.length === 0 ? 'توثيق قصة أثر جديدة' : undefined}
+              onAction={openAddStoryModal}
+              className="bg-white py-16"
+            />
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {filteredImpactStories.map((story) => {
+                const maker = impactMakers.find((m) => m.id === story.impact_maker_id);
+                const linkedProj = projects.find((p) => p.id === story.project_id);
+                const safeImg = sanitizeSafeFileUrl(story.image_url);
+                const isLivePublic = Boolean(story.is_verified && story.consent_approved && story.is_published);
+                return (
+                  <div
+                    key={story.id}
+                    className={`bg-white rounded-2xl border p-5 shadow-xs space-y-3.5 ${
+                      isLivePublic ? 'border-emerald-200' : 'border-slate-200'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800">
+                            {story.story_type === 'report' ? 'تقرير قياس أثر' : 'قصة أثر إنساني'}
+                          </span>
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                              isLivePublic ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'
+                            }`}
+                          >
+                            {isLivePublic ? 'منشورة للعامة' : 'قيد المراجعة / مخفية'}
+                          </span>
+                        </div>
+                        <h4 className="text-sm font-black text-slate-900">{story.title}</h4>
+                      </div>
+                      {canManage && (
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => openEditStoryModal(story)}
+                            className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg cursor-pointer"
+                            title="تعديل القصة"
+                          >
+                            <Edit2 className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteImpactReport(story.id)}
+                            className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg cursor-pointer"
+                            title="حذف القصة"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    {safeImg && (
+                      <img
+                        src={safeImg}
+                        alt={story.title}
+                        className="w-full h-36 object-cover rounded-xl border border-slate-100"
+                      />
+                    )}
+
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      {story.story_text || story.summary || 'قصة أثر ميدانية قيد الاستكمال'}
+                    </p>
+
+                    <div className="flex flex-wrap gap-2 text-[11px] text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                      {story.beneficiary_name && (
+                        <span className="inline-flex items-center gap-1 font-semibold">
+                          <Users className="w-3.5 h-3.5 text-blue-600" />
+                          <span>المستفيد: {story.beneficiary_name}</span>
+                        </span>
+                      )}
+                      {story.location && (
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="w-3.5 h-3.5 text-amber-600" />
+                          <span>{story.location}</span>
+                        </span>
+                      )}
+                      <span className="font-mono text-blue-800 font-bold">
+                        المستفيدون: {Number(story.beneficiaries_count || 0).toLocaleString('ar-SA')}
+                      </span>
+                      {maker && (
+                        <span className="inline-flex items-center gap-1 text-emerald-700 font-bold">
+                          <Award className="w-3.5 h-3.5" />
+                          <span>صانع الأثر: {maker.name}</span>
+                        </span>
+                      )}
+                      {linkedProj && <span className="text-slate-700 font-semibold">المشروع: {linkedProj.title}</span>}
+                    </div>
+
+                    {canManage && (
+                      <div className="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] font-bold">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleStoryStage(story, 'is_verified')}
+                          className={`flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border cursor-pointer transition ${
+                            story.is_verified
+                              ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                              : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>{story.is_verified ? 'موثقة ميدانياً' : 'اعتماد التوثيق'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleStoryStage(story, 'consent_approved')}
+                          className={`flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border cursor-pointer transition ${
+                            story.consent_approved
+                              ? 'bg-blue-50 border-blue-300 text-blue-800'
+                              : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          <ShieldCheck className="w-3.5 h-3.5" />
+                          <span>{story.consent_approved ? 'تصريح النشر معتمد' : 'اعتماد تصريح النشر'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleStoryStage(story, 'is_published')}
+                          className={`flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border cursor-pointer transition ${
+                            isLivePublic
+                              ? 'bg-amber-50 border-amber-300 text-amber-900'
+                              : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                          }`}
+                        >
+                          {isLivePublic ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                          <span>{isLivePublic ? 'منشورة (إخفاء)' : 'نشر في الواجهة العامة'}</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
@@ -1190,6 +1525,276 @@ export const TransparencyAdminView: React.FC = () => {
                   className="px-5 py-2 text-white bg-blue-700 hover:bg-blue-800 rounded-xl font-bold cursor-pointer disabled:opacity-50"
                 >
                   {isSavingFin ? 'جاري الحفظ...' : editingFin ? 'حفظ التعديلات' : 'حفظ التقرير المالي'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {/* Modal: Create / Edit Impact Story */}
+      {showStoryModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#05276b]/60 p-4">
+          <div className="w-full max-w-2xl bg-white rounded-3xl p-5 sm:p-6 shadow-2xl text-right max-h-[92vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4 border-b pb-3">
+              <h3 className="text-base font-bold text-slate-900">
+                {editingStory ? 'تعديل ومراجعة قصة الأثر' : 'توثيق قصة أثر جديدة'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowStoryModal(false);
+                  setEditingStory(null);
+                }}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleSaveImpactReport} className="space-y-3.5 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2">
+                  <label className="block font-bold text-slate-700 mb-1">عنوان قصة / تقرير الأثر *</label>
+                  <input
+                    type="text"
+                    required
+                    value={impactTitle}
+                    onChange={(e) => setImpactTitle(e.target.value)}
+                    placeholder="مثال: تمكين أسرة منتجة في مجال الخياطة والتدريب المهني"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">تصنيف السجل</label>
+                  <select
+                    value={storyType}
+                    onChange={(e) => setStoryType(e.target.value === 'report' ? 'report' : 'story')}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold bg-white"
+                  >
+                    <option value="story">قصة أثر إنساني</option>
+                    <option value="report">تقرير قياس أثر</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">اسم المستفيد أو المبادرة (مع مراعاة الخصوصية)</label>
+                  <input
+                    type="text"
+                    value={storyBeneficiaryName}
+                    onChange={(e) => setStoryBeneficiaryName(e.target.value)}
+                    placeholder="الاسم المصرح بنشره أو الرمز التعريفي"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">الموقع / المحافظة</label>
+                  <input
+                    type="text"
+                    value={storyLocation}
+                    onChange={(e) => setStoryLocation(e.target.value)}
+                    placeholder="مثال: مأرب / عدن / تعز"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">ربط بصانع الأثر</label>
+                  <select
+                    value={storyImpactMakerId}
+                    onChange={(e) => setStoryImpactMakerId(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"
+                  >
+                    <option value="">غير مرتبط بصانع أثر محدد</option>
+                    {impactMakers.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">ربط بمشروع</label>
+                  <select
+                    value={storyProjectId}
+                    onChange={(e) => setStoryProjectId(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"
+                  >
+                    <option value="">بدون مشروع محدد</option>
+                    {projects.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">ربط بمبادرة</label>
+                  <select
+                    value={storyInitiativeId}
+                    onChange={(e) => setStoryInitiativeId(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"
+                  >
+                    <option value="">بدون مبادرة محددة</option>
+                    {initiatives.map((ini) => (
+                      <option key={ini.id} value={ini.id}>
+                        {ini.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">عدد المستفيدين</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={impactBeneficiaries}
+                    onChange={(e) => setImpactBeneficiaries(Math.max(0, Number(e.target.value) || 0))}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">التكلفة الفعلية</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={impactCost}
+                    onChange={(e) => setImpactCost(Math.max(0, Number(e.target.value) || 0))}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">مؤشر رضا المستفيد (%)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={storySatisfactionRate}
+                    onChange={(e) => setStorySatisfactionRate(e.target.value)}
+                    placeholder="مثال: 96"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block font-bold text-slate-700">صورة توثيقية مصرح بنشرها (اختياري)</label>
+                  <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold cursor-pointer hover:bg-blue-100">
+                    {uploadingStoryImage ? <Loader2 className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
+                    <span>{uploadingStoryImage ? 'جاري الرفع...' : 'رفع صورة'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleUploadStoryImage}
+                      disabled={uploadingStoryImage}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+                <input
+                  type="text"
+                  value={storyImageUrl}
+                  onChange={(e) => setStoryImageUrl(e.target.value)}
+                  placeholder="https://..."
+                  dir="ltr"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">الملخص التنفيذي للأثر *</label>
+                <input
+                  type="text"
+                  required
+                  value={impactSummary}
+                  onChange={(e) => setImpactSummary(e.target.value)}
+                  placeholder="ملخص التحول الإيجابي المحقق بالأرقام والشواهد"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">نص قصة الأثر الميدانية</label>
+                <textarea
+                  rows={4}
+                  value={storyText}
+                  onChange={(e) => setStoryText(e.target.value)}
+                  placeholder="اسرد القصة الموثقة قبل التدخل وبعده مع الحفاظ الكامل على كرامة وخصوصية المستفيدين..."
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                />
+              </div>
+
+              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+                <span className="block font-bold text-slate-800">ضوابط الحوكمة والاعتماد قبل النشر العام</span>
+                <label className="flex items-center gap-2 text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={storyVerified}
+                    onChange={(e) => {
+                      const next = e.target.checked;
+                      setStoryVerified(next);
+                      if (!next) setStoryPublished(false);
+                    }}
+                  />
+                  <span>تم التوثيق والتحقق الميداني من صحة القصة ومخرجاتها</span>
+                </label>
+                <label className="flex items-center gap-2 text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={storyConsentApproved}
+                    onChange={(e) => {
+                      const next = e.target.checked;
+                      setStoryConsentApproved(next);
+                      if (!next) setStoryPublished(false);
+                    }}
+                  />
+                  <span>تم الحصول على تصريح وموافقة صريحة من المستفيد / المبادرة على النشر</span>
+                </label>
+                <label className="flex items-center gap-2 text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={storyPublished}
+                    disabled={!storyVerified || !storyConsentApproved}
+                    onChange={(e) => setStoryPublished(e.target.checked)}
+                  />
+                  <span>نشر القصة في الواجهة العامة (صفحة أثر تبرعك والصفحة الرئيسية)</span>
+                </label>
+                {storyVerified && (
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1">جهة / اسم الموثق الميداني</label>
+                    <input
+                      type="text"
+                      value={storyVerifiedBy}
+                      onChange={(e) => setStoryVerifiedBy(e.target.value)}
+                      className="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white"
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowStoryModal(false);
+                    setEditingStory(null);
+                  }}
+                  className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer"
+                >
+                  إلغاء
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSavingStory || uploadingStoryImage}
+                  className="px-5 py-2 text-white bg-blue-700 hover:bg-blue-800 rounded-xl font-bold cursor-pointer disabled:opacity-50"
+                >
+                  {isSavingStory ? 'جاري الحفظ...' : editingStory ? 'حفظ التعديلات والاعتماد' : 'حفظ قصة الأثر'}
                 </button>
               </div>
             </form>

@@ -195,9 +195,9 @@ export const FeaturedNewsCarousel: React.FC<FeaturedNewsCarouselProps> = ({
           }
           setIsPaused(false);
         }}
-        className="relative w-full rounded-3xl overflow-hidden shadow-xl ring-1 ring-black/5 border border-white/10 bg-[#05276b] select-none"
+        className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl shadow-[#04194a]/15 ring-1 ring-[#c59b27]/25 border border-[#071433]/15 bg-[#04194a] select-none"
       >
-        <div className="group relative w-full h-[380px] min-h-[360px] sm:h-[430px] lg:h-[480px] overflow-hidden bg-[#041845]">
+        <div className="group relative w-full h-[380px] min-h-[360px] sm:h-[440px] lg:h-[490px] overflow-hidden bg-[#04194a]">
           {/* سطح النقر الرئيسي للشريحة (انتقال Crossfade سلس + حركة Ken Burns خفيفة للصورة) */}
           <div
             role="button"
@@ -280,19 +280,21 @@ export const FeaturedNewsCarousel: React.FC<FeaturedNewsCarouselProps> = ({
                   transition={{ duration: 0.38, ease: CINEMATIC_EASE }}
                   className="max-w-4xl space-y-2 sm:space-y-2.5 will-change-[transform,opacity]"
                 >
-                  {/* شارة التصنيف الزجاجية والتاريخ بتباعد متوازن */}
+                  {/* شارة التصنيف والتاريخ بتسلسل تحريري نظيف */}
                   <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 text-[11px] sm:text-xs font-bold">
-                    <span className="inline-flex items-center px-2.5 py-1 sm:px-3 sm:py-1 rounded-full backdrop-blur-md bg-amber-500/20 border border-amber-400/30 text-amber-300 leading-none shadow-xs">
-                      {activeSlide.categoryLabel}
+                    <span className="inline-flex items-center gap-1.5 text-[#e5b842] tracking-wide">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#e5b842]" aria-hidden="true" />
+                      <span>{activeSlide.categoryLabel}</span>
                     </span>
+                    <span aria-hidden="true" className="text-white/35">·</span>
                     <span className="inline-flex items-center gap-1.5 text-slate-200/95 tabular-nums font-medium drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]">
-                      <Calendar className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                      <Calendar className="w-3.5 h-3.5 text-[#e5b842]/90 shrink-0" />
                       <span>{formatArabicNewsDate(activeSlide.dateIso)}</span>
                     </span>
                   </div>
 
                   {/* العنوان الرئيسي: محصور بسطرين كحد أقصى دون تمدد أو تداخل */}
-                  <h3 className="text-lg sm:text-2xl lg:text-[28px] font-black text-white leading-snug line-clamp-2 overflow-hidden break-words group-hover:text-amber-300 transition-colors [text-wrap:balance] drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]">
+                  <h3 className="text-lg sm:text-2xl lg:text-[30px] font-black text-white leading-snug line-clamp-2 overflow-hidden break-words group-hover:text-[#e5b842] transition-colors [text-wrap:balance] drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)]">
                     {activeSlide.title}
                   </h3>
                 </motion.div>

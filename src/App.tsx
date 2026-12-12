@@ -49,6 +49,7 @@ const VideosPortalPage = lazy(() => import('./pages/public/VideosPortalPage').th
 const InfographicsPage = lazy(() => import('./pages/public/InfographicsPage').then((m) => ({ default: m.InfographicsPage })));
 const MarketStorePage = lazy(() => import('./pages/public/MarketStorePage').then((m) => ({ default: m.MarketStorePage })));
 const PhotosGalleryPage = lazy(() => import('./pages/public/PhotosGalleryPage').then((m) => ({ default: m.PhotosGalleryPage })));
+const PrivacyPolicyPage = lazy(() => import('./pages/public/PrivacyPolicyPage').then((m) => ({ default: m.PrivacyPolicyPage })));
 
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })));
 const AdminOverview = lazy(() => import('./pages/admin/AdminOverview').then((m) => ({ default: m.AdminOverview })));
@@ -487,16 +488,27 @@ export default function App() {
       }
     };
 
+    const handleCustomNavigate = (event: Event) => {
+      const targetPath = (event as CustomEvent<{ path?: string }>)?.detail?.path;
+      if (targetPath && typeof targetPath === 'string') {
+        navigateRef.current(targetPath);
+      }
+    };
+
     window.addEventListener('hashchange', resolveAndOpenDeepLinkedArticle);
     window.addEventListener('open_article_detail', handleCustomOpen);
     window.addEventListener('open_author_profile', handleOpenAuthorProfile);
+    window.addEventListener('al_ijtimaiah_navigate', handleCustomNavigate);
 
     return () => {
       window.removeEventListener('hashchange', resolveAndOpenDeepLinkedArticle);
       window.removeEventListener('open_article_detail', handleCustomOpen);
       window.removeEventListener('open_author_profile', handleOpenAuthorProfile);
+      window.removeEventListener('al_ijtimaiah_navigate', handleCustomNavigate);
     };
   }, []);
+
+  const navigateRef = React.useRef<(path: string) => void>(() => {});
 
   const handleCloseArticleModal = () => {
     setDeepLinkedArticle(null);
@@ -585,6 +597,7 @@ export default function App() {
     );
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+  navigateRef.current = navigate;
 
   const handleSelectAdminTab = (tab: AdminTab, pageId?: string) => {
     if (isLegacyOrHubContentTab(tab)) {
@@ -932,6 +945,9 @@ export default function App() {
             }
             if (cleanPath === '/photos') {
               return <PhotosGalleryPage onNavigate={navigate} />;
+            }
+            if (cleanPath === '/privacy-policy' || cleanPath === '/privacy') {
+              return <PrivacyPolicyPage onNavigate={navigate} />;
             }
             const entityMatch = cleanPath.match(
               /^\/(campaign|c|initiative|i|development|project|p|media|m|article|product|pr)\/([^/?#]+)\/?$/i

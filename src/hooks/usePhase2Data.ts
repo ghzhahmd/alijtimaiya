@@ -27,6 +27,7 @@ import {
   VolunteerApplication,
   TransparencyItem,
   SystemReport,
+  ImpactStoryReport,
 } from '../types/phase2';
 
 let lastGlobalHookSyncAt = 0;
@@ -59,6 +60,7 @@ export function usePhase2Data() {
     dbPhase2.getTransparencyItems()
   );
   const [reports, setReports] = useState<SystemReport[]>(() => dbPhase2.getSystemReports());
+  const [impactReports, setImpactReports] = useState<ImpactStoryReport[]>(() => dbPhase2.getImpactReports());
   const [impactMakers, setImpactMakers] = useState<ImpactMakerItem[]>(() => saasService.getImpactMakers());
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
   const [hasCompletedInitialSync, setHasCompletedInitialSync] = useState<boolean>(() => {
@@ -92,6 +94,7 @@ export function usePhase2Data() {
     setVolunteerApplications(dbPhase2.getVolunteerApplications());
     setTransparencyItems(dbPhase2.getTransparencyItems());
     setReports(dbPhase2.getSystemReports());
+    setImpactReports(dbPhase2.getImpactReports());
     setImpactMakers(saasService.getImpactMakers());
     setVolunteerSyncError(dbPhase2.getVolunteerSyncError());
   }, []);
@@ -163,6 +166,9 @@ export function usePhase2Data() {
         setTransparencyItems(dbPhase2.getTransparencyItems());
         setReports(dbPhase2.getSystemReports());
       }
+      if (!table || table === 'impact_reports') {
+        setImpactReports(dbPhase2.getImpactReports());
+      }
       setImpactMakers(saasService.getImpactMakers());
       setLiveCounters(dbPhase2.getPlatformLiveCounters());
     };
@@ -229,6 +235,10 @@ export function usePhase2Data() {
     volunteerApplications,
     transparencyItems,
     reports,
+    impactReports,
+    publishedImpactStories: impactReports.filter(
+      (r) => Boolean(r.is_verified) && Boolean(r.consent_approved) && Boolean(r.is_published)
+    ),
     impactMakers,
     isSyncing,
     hasCompletedInitialSync,

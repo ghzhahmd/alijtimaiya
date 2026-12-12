@@ -6,7 +6,7 @@
  * الهوية الرسمية: الاجتماعية | "حيث يلتقي الإصلاح بالتقنية، والخير بالإنسان، والرؤية بالواقع."
  */
 
-const CACHE_NAME = 'al-ijtimaiah-cache-v9';
+const CACHE_NAME = 'al-ijtimaiah-cache-v10';
 const OFFLINE_SYNC_TAG = 'al-ijtimaiah-offline-sync';
 const STATIC_ASSETS = [
   '/logo-alijtimaiah.png',
@@ -71,6 +71,17 @@ self.addEventListener('message', (event) => {
   }
 });
 
+function isCacheableStaticResponse(requestPathname, response) {
+  if (!response || !response.ok || response.status !== 200 || response.type !== 'basic') {
+    return false;
+  }
+  const contentType = (response.headers.get('content-type') || '').toLowerCase();
+  const isScriptOrStyleRequest =
+    requestPathname.endsWith('.js') || requestPathname.endsWith('.mjs') || requestPathname.endsWith('.css');
+  const isHtmlResponse = contentType.includes('text/html');
+  return !(isScriptOrStyleRequest && isHtmlResponse);
+}
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') {
     return;
@@ -122,21 +133,39 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // الأصول الثابتة لنفس النطاق فقط: Network-first مع عدم تخزين استجابات الخطأ أو الردود غير المتوافقة
+  // الأصول الثابتة المبنية ببصمة Hash داخل /assets/ (JS, CSS, الصور المولدة من Vite):
+  // استراتيجية Cache-First لتقديمها فوراً من الكاش وتخزينها عند أول طلب ناجح (status === 200)
+  if (url.pathname.startsWith('/assets/')) {
+    event.respondWith(
+      caches.match(event.request).then((cachedResponse) => {
+        if (cachedResponse) {
+          return cachedResponse;
+        }
+        return fetch(event.request)
+          .then((networkResponse) => {
+            if (isCacheableStaticResponse(url.pathname, networkResponse)) {
+              const responseClone = networkResponse.clone();
+              caches.open(CACHE_NAME).then((cache) => {
+                cache.put(event.request, responseClone);
+              }).catch(() => {});
+            }
+            return networkResponse;
+          })
+          .catch(() => new Response('', { status: 408, statusText: 'Offline Asset Not Cached' }));
+      })
+    );
+    return;
+  }
+
+  // باقي الأصول الثابتة لنفس النطاق فقط: Network-first مع عدم تخزين استجابات الخطأ أو الردود غير المتوافقة
   event.respondWith(
     fetch(event.request)
       .then((response) => {
-        if (response.ok && response.status === 200 && response.type === 'basic') {
-          const contentType = (response.headers.get('content-type') || '').toLowerCase();
-          const isScriptOrStyleRequest =
-            url.pathname.endsWith('.js') || url.pathname.endsWith('.mjs') || url.pathname.endsWith('.css');
-          const isHtmlResponse = contentType.includes('text/html');
-          if (!(isScriptOrStyleRequest && isHtmlResponse)) {
-            const responseClone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseClone);
-            }).catch(() => {});
-          }
+        if (isCacheableStaticResponse(url.pathname, response)) {
+          const responseClone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseClone);
+          }).catch(() => {});
         }
         return response;
       })

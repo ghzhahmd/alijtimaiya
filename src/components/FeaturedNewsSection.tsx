@@ -138,10 +138,10 @@ export const FeaturedNewsSection: React.FC<FeaturedNewsSectionProps> = ({ onNavi
         <section
           id="featured-news-section"
           aria-label="جاري تحميل بطاقة الخبر الرئيسية"
-          className="py-2 sm:py-3.5 bg-slate-50/90 border-b border-slate-200/80"
+          className="py-4 sm:py-6 bg-[#faf9f6] border-b border-slate-200/80"
         >
-          <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-6">
-            <div className="w-full h-[380px] min-h-[360px] sm:h-[430px] lg:h-[480px] rounded-3xl border border-white/10 shadow-xl bg-[#05276b]/85 skeleton-shimmer-dark" />
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="w-full h-[380px] min-h-[360px] sm:h-[430px] lg:h-[480px] rounded-2xl sm:rounded-3xl border border-[#c59b27]/20 shadow-xl bg-[#04194a]/90 skeleton-shimmer-dark" />
           </div>
         </section>
       );
@@ -153,9 +153,9 @@ export const FeaturedNewsSection: React.FC<FeaturedNewsSectionProps> = ({ onNavi
     <section
       id="featured-news-section"
       aria-label="الخبر الرئيسي"
-      className="py-2 sm:py-3.5 bg-slate-50/90 border-b border-slate-200/80"
+      className="py-4 sm:py-6 bg-[#faf9f6] border-b border-slate-200/80"
     >
-      <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <FeaturedNewsCarousel
           slides={featuredSlides}
           articles={articles}

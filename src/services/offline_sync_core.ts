@@ -77,23 +77,56 @@ const TRANSIENT_HASH_FIELDS = new Set([
   'retryCount',
   '_offlineQueued',
   '_isLocal',
+  // عدادات التفاعل والمشاهدات التلقائية لا تمثل تعديلاً تحريرياً ولا يجوز أن تثير تعارض مزامنة
+  'views_count',
+  'view_count',
+  'impressions',
+  'clicks',
+  'shares_count',
+  'likes_count',
 ]);
 
 function stableNormalize(val: any): any {
   if (val === undefined) return null;
+  if (typeof val === 'string') {
+    const trimmed = val.trim();
+    return trimmed === '' ? null : val;
+  }
   if (val === null || typeof val !== 'object') return val;
   if (Array.isArray(val)) return val.map(stableNormalize);
   const out: Record<string, any> = {};
   for (const key of Object.keys(val).sort()) {
     if (TRANSIENT_HASH_FIELDS.has(key)) continue;
     const normalizedVal = stableNormalize(val[key]);
-    if (normalizedVal !== undefined) out[key] = normalizedVal;
+    if (normalizedVal !== undefined && normalizedVal !== null) {
+      out[key] = normalizedVal;
+    }
   }
   return out;
 }
 
 /**
- * بصمة حتمية لمحتوى السجل (تتجاهل الطوابع الزمنية وحقول الحالة المحلية)
+ * تطبيع الحقول النصية الفارغة ("" أو مسافات فقط) إلى null على مستوى السجل لتوحيد المقارنة والمزامنة
+ */
+export function normalizeEmptyStringsToNull<T extends Record<string, any>>(record: T): T {
+  if (!record || typeof record !== 'object' || Array.isArray(record)) return record;
+  const out: Record<string, any> = {};
+  for (const [k, v] of Object.entries(record)) {
+    if (typeof v === 'string' && v.trim() === '') {
+      out[k] = null;
+    } else if (v === undefined) {
+      out[k] = null;
+    } else if (v && typeof v === 'object' && !Array.isArray(v)) {
+      out[k] = normalizeEmptyStringsToNull(v);
+    } else {
+      out[k] = v;
+    }
+  }
+  return out as T;
+}
+
+/**
+ * بصمة حتمية لمحتوى السجل (تتجاهل الطوابع الزمنية وحقول الحالة المحلية وعدادات المشاهدة وتوحد "" مع null)
  * تُستخدم لكشف التعديلات المتزامنة خصوصاً في الجداول التي لا تحتوي على updated_at.
  */
 export function computeRecordContentHash(record: Record<string, any> | null | undefined): string {
@@ -127,6 +160,21 @@ export function diffRecordFields(
     if (sA !== sB) changed.push(key);
   }
   return changed;
+}
+
+/**
+ * التحقق مما إذا كان التعارض المسجل وهمياً (ناتجاً عن "" مقابل null أو تغير views_count / updated_at فقط)
+ */
+export function isFalsePositiveConflict(conflict: {
+  localVersion?: Record<string, any> | null;
+  remoteVersion?: Record<string, any> | null;
+}): boolean {
+  const localObj = conflict?.localVersion;
+  const remoteObj = conflict?.remoteVersion;
+  if (!localObj || typeof localObj !== 'object') return false;
+  if (!remoteObj || typeof remoteObj !== 'object') return false;
+  if (remoteObj.deleted === true || remoteObj.deleted_at) return false;
+  return diffRecordFields(localObj, remoteObj).length === 0;
 }
 
 /**
@@ -166,12 +214,11 @@ export function detectTwoDeviceConflict(input: ConflictDetectionInput): Conflict
   }
 
   const remoteHash = computeRecordContentHash(remoteRecord);
-  if (remoteHash === localHash) {
-    // النسختان متطابقتان تماماً -> لا يوجد تعارض
+  const changedFields = diffRecordFields(localData, remoteRecord);
+  if (remoteHash === localHash || changedFields.length === 0) {
+    // النسختان متطابقتان تحريرياً (بعد تطبيع "" -> null واستثناء عدادات المشاهدة) -> لا يوجد تعارض
     return { hasConflict: false, remoteHash, localHash };
   }
-
-  const changedFields = diffRecordFields(localData, remoteRecord);
 
   // 1. فحص الجداول التي تحتوي على updated_at عبر مقارنة baseUpdatedAt أو clientTimestamp
   if (hasUpdatedAtColumn(canonical) && remoteRecord.updated_at) {

@@ -959,5 +959,33 @@ export interface NewsTickerSettings {
   updated_at?: string;
 }
 
+// ==============================================================================
+// 18. قصص وتقارير الأثر الميداني (Impact Stories & Reports)
+// ==============================================================================
+export interface ImpactStoryReport {
+  id: string;
+  initiative_id?: string | null;
+  project_id?: string | null;
+  impact_maker_id?: string | null;
+  title: string;
+  story_type?: 'story' | 'report';
+  beneficiary_name?: string;
+  location?: string;
+  image_url?: string;
+  beneficiaries_count: number;
+  actual_cost: number;
+  satisfaction_rate?: number | null;
+  summary: string;
+  story_text?: string;
+  is_verified: boolean;
+  consent_approved: boolean;
+  is_published: boolean;
+  verified_by?: string;
+  verified_at?: string | null;
+  published_at?: string | null;
+  created_at: string;
+  updated_at?: string;
+}
+
 
 

@@ -13,6 +13,7 @@ import { authService } from '../services/auth';
 import { DonationMethod, DonationMethodItem, Initiative, Project, Campaign } from '../types/phase2';
 import { validateEmail } from '../utils/emailValidator';
 import { getSupabaseClient } from '../services/supabase';
+import { PrivacyNoticeLink } from './PrivacyNoticeLink';
 
 interface PaymentConfirmationModalProps {
   isOpen: boolean;
@@ -549,6 +550,12 @@ export const PaymentConfirmationModal: React.FC<PaymentConfirmationModalProps> =
                 className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-blue-600"
               />
             </div>
+
+            {/* Privacy Notice */}
+            <PrivacyNoticeLink
+              actionLabel="بإرسال تأكيد التبرع"
+              onBeforeNavigate={onClose}
+            />
 
             {/* Submit Buttons */}
             <div className="mt-5 flex justify-end gap-2 border-t pt-4">

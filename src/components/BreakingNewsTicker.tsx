@@ -258,16 +258,16 @@ export const BreakingNewsTicker: React.FC<BreakingNewsTickerProps> = ({
         id="breaking-news-ticker-section"
         aria-label="شريط الأخبار العاجلة والهامة"
         dir="rtl"
-        className={`w-full bg-white text-slate-950 border-y border-slate-200 relative overflow-hidden select-none shadow-xs ${className}`}
+        className={`w-full bg-white text-[#071433] border-b border-slate-200/90 relative overflow-hidden select-none shadow-2xs ${className}`}
         style={{
           borderTopColor: leadingBadgeBg,
-          borderTopWidth: '2px',
+          borderTopWidth: '2.5px',
         }}
       >
-        <div className="max-w-7xl mx-auto px-2 sm:px-4 py-1.5 sm:py-2 flex items-center gap-2 sm:gap-3">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-1.5 sm:py-2 flex items-center gap-2.5 sm:gap-3.5">
           {/* شارة البث الثابتة على اليمين (عاجل / هام) بألوان الإدارة المباشرة */}
           <div
-            className="shrink-0 inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl font-black text-[11px] sm:text-xs shadow-sm whitespace-nowrap transition-colors"
+            className="shrink-0 inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg font-black text-[11px] sm:text-xs shadow-xs whitespace-nowrap transition-colors"
             style={{
               backgroundColor: leadingBadgeBg,
               color: leadingBadgeText,
@@ -299,8 +299,8 @@ export const BreakingNewsTicker: React.FC<BreakingNewsTickerProps> = ({
             onTouchStart={() => breakingConfig.pause_on_hover && setIsPaused(true)}
             onTouchEnd={() => breakingConfig.pause_on_hover && setIsPaused(false)}
           >
-            <div className="absolute left-0 top-0 bottom-0 w-4 sm:w-8 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none" />
-            <div className="absolute right-0 top-0 bottom-0 w-3 sm:w-6 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
+            <div className="absolute left-0 top-0 bottom-0 w-5 sm:w-10 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none" />
+            <div className="absolute right-0 top-0 bottom-0 w-4 sm:w-8 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
 
             <div
               className="flex items-center gap-5 sm:gap-8 whitespace-nowrap animate-ticker-rtl"

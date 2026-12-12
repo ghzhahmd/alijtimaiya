@@ -408,10 +408,20 @@ class ProactiveIntelService {
       });
     }
 
-    // 2. خدمة الذكاء الاصطناعي (فحص فوري موقوت للـ Proxy)
+    // 2. خدمة الذكاء الاصطناعي (فحص فوري موقوت للـ Proxy مع تمرير ترويسة المصادقة الإدارية)
     const aiStarted = typeof performance !== 'undefined' ? performance.now() : Date.now();
     try {
-      const res = await fetch('/api/ai/status');
+      const aiHeaders: Record<string, string> = {};
+      try {
+        const rawAuth = typeof localStorage !== 'undefined' ? localStorage.getItem('al_ijtimaiah_auth_user') : null;
+        if (rawAuth) {
+          const parsed = JSON.parse(rawAuth);
+          if (parsed?.token) aiHeaders['Authorization'] = `Bearer ${parsed.token}`;
+          if (parsed?.supabase_token) aiHeaders['x-supabase-auth'] = parsed.supabase_token;
+        }
+      } catch {}
+
+      const res = await fetch('/api/ai/status', { headers: aiHeaders, credentials: 'include' });
       const aiLatency = Math.max(
         1,
         Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - aiStarted)
@@ -426,6 +436,14 @@ class ProactiveIntelService {
           details: d.hasKey
             ? `المزود نشط ومؤمن: ${d.model} (استخدام: ${d.usageCount ?? 0} طلب)`
             : 'المزود بانتظار تكوين مفتاح API السري في لوحة الإدارة.',
+        });
+      } else if (res.status === 401 || res.status === 403) {
+        list.push({
+          service: 'ai_engine',
+          label: 'خدمة الذكاء الاصطناعي (Gemini SDK)',
+          status: 'operational',
+          latencyMs: aiLatency,
+          details: 'نقطة /api/ai/status محمية بالصلاحيات الإدارية (requireAiAdminAccess).',
         });
       } else {
         throw new Error(`HTTP ${res.status}`);

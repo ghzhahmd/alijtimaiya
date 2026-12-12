@@ -3575,7 +3575,7 @@ class Phase2DatabaseService {
           client
             .from('site_settings')
             .select('key, value')
-            .in('key', ['knowledge_documents_ext_meta', 'community_entities_ext_meta']),
+            .in('key', ['knowledge_documents_ext_meta', 'community_entities_ext_meta', 'impact_stories_ext_meta']),
         ]);
 
         const extractSettledRows = (res: PromiseSettledResult<any>) =>
@@ -3644,16 +3644,22 @@ class Phase2DatabaseService {
         const commExtMeta: Record<string, any> = {
           ...getP2Local<Record<string, any>>('community_entities_ext_meta', {}),
         };
+        const impactStoriesExtMeta: Record<string, any> = {
+          ...getP2Local<Record<string, any>>('impact_stories_ext_meta', {}),
+        };
         if (Array.isArray(extMetaRowsRaw)) {
           for (const row of extMetaRowsRaw) {
             if (row?.key === 'knowledge_documents_ext_meta' && row?.value && typeof row.value === 'object') {
               Object.assign(kDocsExtMeta, row.value);
             } else if (row?.key === 'community_entities_ext_meta' && row?.value && typeof row.value === 'object') {
               Object.assign(commExtMeta, row.value);
+            } else if (row?.key === 'impact_stories_ext_meta' && row?.value && typeof row.value === 'object') {
+              Object.assign(impactStoriesExtMeta, row.value);
             }
           }
           setP2Local('knowledge_documents_ext_meta', kDocsExtMeta);
           setP2Local('community_entities_ext_meta', commExtMeta);
+          setP2Local('impact_stories_ext_meta', impactStoriesExtMeta);
         }
 
         const hydrateWithExt = (row: any, metaMap: Record<string, any>) => {
@@ -3860,7 +3866,14 @@ class Phase2DatabaseService {
         if (eventTasksRaw) setP2Local('event_tasks', eventTasksRaw);
         if (partnershipsRaw) setP2Local('partnerships', partnershipsRaw);
         if (partnershipDocsRaw) setP2Local('partnership_documents', partnershipDocsRaw);
-        if (impactReportsRaw) setP2Local('impact_reports', impactReportsRaw);
+        const resolvedImpactReportsRaw =
+          impactReportsRaw ?? (await fetchContentFallback('impact_reports'));
+        if (resolvedImpactReportsRaw) {
+          setP2Local(
+            'impact_reports',
+            resolvedImpactReportsRaw.map((row: any) => hydrateWithExt(row, impactStoriesExtMeta))
+          );
+        }
         if (reportTemplatesRaw) setP2Local('report_templates', reportTemplatesRaw);
 
         await saasService.fetchImpactMakersAsync().catch(() => {});
@@ -10255,7 +10268,7 @@ class Phase2DatabaseService {
   // 10. دليل المجتمع (Community Directory)
   // ==============================================================================
   private async persistShadowExtMeta(
-    settingKey: 'knowledge_documents_ext_meta' | 'community_entities_ext_meta',
+    settingKey: 'knowledge_documents_ext_meta' | 'community_entities_ext_meta' | 'impact_stories_ext_meta',
     id: string,
     extra: Record<string, any>
   ): Promise<void> {
@@ -11547,44 +11560,190 @@ class Phase2DatabaseService {
     return { deleted: true, syncedToCloud };
   }
 
-  // --- تقارير الأثر وقوالب التقارير (impact_reports & report_templates) ---
+  // --- تقارير وقصص الأثر وقوالب التقارير (impact_reports & report_templates) ---
   public getImpactReports(projectId?: string, initiativeId?: string): any[] {
-    let all = getP2Local<any[]>('impact_reports', []);
+    const extMeta = getP2Local<Record<string, any>>('impact_stories_ext_meta', {});
+    let all = getP2Local<any[]>('impact_reports', []).map((r) => {
+      const extra = r?.id ? extMeta[String(r.id)] : null;
+      const merged = extra && typeof extra === 'object' ? { ...extra, ...r } : { ...r };
+      const isVerified = Boolean(merged.is_verified);
+      const consentApproved = Boolean(merged.consent_approved);
+      const isPublished = Boolean(merged.is_published && isVerified && consentApproved);
+      return {
+        ...merged,
+        story_type: merged.story_type === 'report' ? 'report' : 'story',
+        beneficiary_name: merged.beneficiary_name || '',
+        location: merged.location || '',
+        image_url: merged.image_url || '',
+        impact_maker_id: merged.impact_maker_id || null,
+        story_text: merged.story_text || '',
+        is_verified: isVerified,
+        consent_approved: consentApproved,
+        is_published: isPublished,
+        verified_by: merged.verified_by || '',
+        verified_at: merged.verified_at || null,
+        published_at: merged.published_at || null,
+      };
+    });
     if (projectId) all = all.filter((r) => r.project_id === projectId);
     if (initiativeId) all = all.filter((r) => r.initiative_id === initiativeId);
     return all;
+  }
+
+  public getPublishedImpactStories(): any[] {
+    return this.getImpactReports().filter(
+      (r) => Boolean(r.is_verified) && Boolean(r.consent_approved) && Boolean(r.is_published)
+    );
   }
 
   public async saveImpactReportAsync(input: {
     id?: string;
     initiative_id?: string | null;
     project_id?: string | null;
+    impact_maker_id?: string | null;
     title: string;
+    story_type?: 'story' | 'report';
+    beneficiary_name?: string;
+    location?: string;
+    image_url?: string;
     beneficiaries_count?: number;
     actual_cost?: number;
     satisfaction_rate?: number | null;
     summary?: string;
+    story_text?: string;
+    is_verified?: boolean;
+    consent_approved?: boolean;
+    is_published?: boolean;
+    verified_by?: string;
+    verified_at?: string | null;
+    published_at?: string | null;
   }): Promise<{ report: any; syncedToCloud: boolean }> {
     const now = new Date().toISOString();
     const list = this.getImpactReports();
     const idx = list.findIndex((r) => r.id === input.id);
+    const existing = idx >= 0 ? list[idx] : null;
+    const resolvedId =
+      input.id && isValidPhase2Uuid(input.id)
+        ? input.id
+        : existing?.id && isValidPhase2Uuid(existing.id)
+          ? existing.id
+          : generatePhase2Uuid();
+
+    const isVerified =
+      input.is_verified !== undefined ? Boolean(input.is_verified) : Boolean(existing?.is_verified);
+    const consentApproved =
+      input.consent_approved !== undefined
+        ? Boolean(input.consent_approved)
+        : Boolean(existing?.consent_approved);
+    const requestedPublished =
+      input.is_published !== undefined ? Boolean(input.is_published) : Boolean(existing?.is_published);
+    const isPublished = Boolean(requestedPublished && isVerified && consentApproved);
+
     const saved = {
-      id: input.id && isValidPhase2Uuid(input.id) ? input.id : generatePhase2Uuid(),
-      initiative_id: input.initiative_id && isValidPhase2Uuid(input.initiative_id) ? input.initiative_id : null,
-      project_id: input.project_id && isValidPhase2Uuid(input.project_id) ? input.project_id : null,
-      title: String(input.title || 'تقرير أثر تنموي').trim().slice(0, 255),
-      beneficiaries_count: Math.max(0, Math.round(Number(input.beneficiaries_count ?? 0) || 0)),
-      actual_cost: Math.max(0, Number(input.actual_cost ?? 0) || 0),
+      id: resolvedId,
+      initiative_id:
+        input.initiative_id !== undefined
+          ? input.initiative_id && isValidPhase2Uuid(input.initiative_id)
+            ? input.initiative_id
+            : null
+          : existing?.initiative_id || null,
+      project_id:
+        input.project_id !== undefined
+          ? input.project_id && isValidPhase2Uuid(input.project_id)
+            ? input.project_id
+            : null
+          : existing?.project_id || null,
+      impact_maker_id:
+        input.impact_maker_id !== undefined
+          ? input.impact_maker_id && isValidPhase2Uuid(input.impact_maker_id)
+            ? input.impact_maker_id
+            : null
+          : existing?.impact_maker_id || null,
+      title: String(input.title || existing?.title || 'قصة أثر تنموي').trim().slice(0, 255),
+      story_type: input.story_type ?? existing?.story_type ?? 'story',
+      beneficiary_name:
+        input.beneficiary_name !== undefined
+          ? String(input.beneficiary_name).trim().slice(0, 160)
+          : existing?.beneficiary_name || '',
+      location:
+        input.location !== undefined ? String(input.location).trim().slice(0, 160) : existing?.location || '',
+      image_url:
+        input.image_url !== undefined ? String(input.image_url).trim() : existing?.image_url || '',
+      beneficiaries_count: Math.max(
+        0,
+        Math.round(Number(input.beneficiaries_count ?? existing?.beneficiaries_count ?? 0) || 0)
+      ),
+      actual_cost: Math.max(0, Number(input.actual_cost ?? existing?.actual_cost ?? 0) || 0),
       satisfaction_rate:
-        input.satisfaction_rate !== undefined && input.satisfaction_rate !== null
-          ? Number(input.satisfaction_rate)
-          : null,
-      summary: input.summary ? String(input.summary).trim() : '',
-      created_at: idx >= 0 ? list[idx].created_at : now,
+        input.satisfaction_rate !== undefined
+          ? input.satisfaction_rate !== null
+            ? Number(input.satisfaction_rate)
+            : null
+          : existing?.satisfaction_rate ?? null,
+      summary:
+        input.summary !== undefined ? String(input.summary).trim() : existing?.summary || '',
+      story_text:
+        input.story_text !== undefined ? String(input.story_text).trim() : existing?.story_text || '',
+      is_verified: isVerified,
+      consent_approved: consentApproved,
+      is_published: isPublished,
+      verified_by:
+        input.verified_by !== undefined
+          ? String(input.verified_by).trim()
+          : existing?.verified_by || (isVerified ? 'فريق التوثيق والحوكمة' : ''),
+      verified_at:
+        input.verified_at !== undefined
+          ? input.verified_at
+          : isVerified
+            ? existing?.verified_at || now
+            : null,
+      published_at:
+        input.published_at !== undefined
+          ? input.published_at
+          : isPublished
+            ? existing?.published_at || now
+            : null,
+      created_at: existing?.created_at || now,
+      updated_at: now,
     };
+
     if (idx >= 0) list[idx] = saved;
     else list.unshift(saved);
     setP2Local('impact_reports', list);
+
+    const extPayload = {
+      story_type: saved.story_type,
+      beneficiary_name: saved.beneficiary_name,
+      location: saved.location,
+      image_url: saved.image_url,
+      impact_maker_id: saved.impact_maker_id,
+      story_text: saved.story_text,
+      is_verified: saved.is_verified,
+      consent_approved: saved.consent_approved,
+      is_published: saved.is_published,
+      verified_by: saved.verified_by,
+      verified_at: saved.verified_at,
+      published_at: saved.published_at,
+      updated_at: saved.updated_at,
+    };
+    await this.persistShadowExtMeta('impact_stories_ext_meta', resolvedId, extPayload);
+
+    const corePayload = {
+      id: saved.id,
+      initiative_id: saved.initiative_id,
+      project_id: saved.project_id,
+      title: saved.title,
+      beneficiaries_count: saved.beneficiaries_count,
+      actual_cost: saved.actual_cost,
+      satisfaction_rate: saved.satisfaction_rate,
+      summary: saved.summary || saved.story_text || '',
+      created_at: saved.created_at,
+    };
+
+    const fullPayload = {
+      ...corePayload,
+      ...extPayload,
+    };
 
     const client = getSupabaseClient();
     const isOnline = typeof navigator === 'undefined' || navigator.onLine;
@@ -11592,26 +11751,42 @@ class Phase2DatabaseService {
     if (isOnline) {
       if (client) {
         try {
-          const { error } = await client.from('impact_reports').upsert(saved);
+          let { error } = await client.from('impact_reports').upsert(fullPayload);
+          if (error && /(story_|beneficiary_|location|image_url|impact_maker_id|is_verified|consent_approved|is_published|verified_|published_|updated_at|PGRST204|column)/i.test(error.message || '')) {
+            const retry = await client.from('impact_reports').upsert(corePayload);
+            error = retry.error;
+          }
           if (!error) syncedToCloud = true;
         } catch {}
       }
       if (!syncedToCloud) {
         try {
           const headers = await this.getApiAuthHeaders();
-          const res = await fetch('/api/content/impact_reports', { method: 'POST', headers, body: JSON.stringify(saved) });
+          const res = await fetch('/api/content/impact_reports', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(corePayload),
+          });
           if (res.ok) syncedToCloud = true;
         } catch {}
       }
     }
     if (!syncedToCloud) {
-      offlineSync.queueOfflineAction('impact_reports', idx >= 0 ? 'update' : 'insert', saved);
+      offlineSync.queueOfflineAction('impact_reports', idx >= 0 ? 'update' : 'insert', corePayload);
+    }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('al_ijtimaiah_p2_updated', { detail: { table: 'impact_reports' } }));
     }
     return { report: saved, syncedToCloud };
   }
 
   public async deleteImpactReportAsync(id: string): Promise<boolean> {
     setP2Local('impact_reports', this.getImpactReports().filter((r) => r.id !== id));
+    const extMap = { ...getP2Local<Record<string, any>>('impact_stories_ext_meta', {}) };
+    if (extMap[id]) {
+      delete extMap[id];
+      setP2Local('impact_stories_ext_meta', extMap);
+    }
     const client = getSupabaseClient();
     let synced = false;
     if (client && isValidPhase2Uuid(id) && (typeof navigator === 'undefined' || navigator.onLine)) {
@@ -11620,8 +11795,21 @@ class Phase2DatabaseService {
         if (!error) synced = true;
       } catch {}
     }
+    if (!synced && isValidPhase2Uuid(id) && (typeof navigator === 'undefined' || navigator.onLine)) {
+      try {
+        const headers = await this.getApiAuthHeaders();
+        const res = await fetch(`/api/content/impact_reports/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers,
+        });
+        if (res.ok) synced = true;
+      } catch {}
+    }
     if (!synced && isValidPhase2Uuid(id)) {
       offlineSync.queueOfflineAction('impact_reports', 'delete', { id });
+    }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('al_ijtimaiah_p2_updated', { detail: { table: 'impact_reports' } }));
     }
     return true;
   }

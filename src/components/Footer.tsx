@@ -146,6 +146,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
     { label: 'الخريطة الاجتماعية', path: '/map' },
     { label: 'عن المنصة', path: '/page/about' },
     { label: 'تواصل معنا', path: '/page/contact' },
+    { label: 'سياسة الخصوصية', path: '/privacy-policy' },
   ];
 
   const footerQuickLinks = useMemo(() => {
@@ -167,13 +168,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   };
 
   return (
-    <footer className="bg-gradient-to-b from-[#083494] via-[#062468] to-[#051a4c] text-blue-100 border-t border-blue-400/25 w-full overflow-x-hidden text-right">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-8">
+    <footer className="relative bg-gradient-to-b from-[#062468] via-[#04194a] to-[#031238] text-blue-100 border-t border-[#c59b27]/35 w-full overflow-x-hidden text-right">
+      <div className="absolute inset-0 editorial-grid-bg opacity-55 pointer-events-none" />
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-8">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10">
           {/* Identity & Motto */}
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl overflow-hidden bg-[#0956e8] ring-1 ring-[#c59b27]/45 p-0.5 flex items-center justify-center shadow-md">
+              <div className="w-11 h-11 rounded-xl overflow-hidden bg-[#0956e8] ring-1 ring-[#c59b27]/55 p-0.5 flex items-center justify-center shadow-lg">
                 <img
                   src={logoSrc}
                   alt={settings.value.name || 'شعار الاجتماعية'}
@@ -206,7 +208,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </p>
 
             {settings.value.show_footer_text !== false && (
-              <p className="text-xs text-blue-100/85 leading-relaxed max-w-md">
+              <p className="text-xs text-blue-100/80 leading-relaxed max-w-md">
                 {settings.value.footer_text ||
                   'نواة رقمية متطورة لتمكين العمل الاجتماعي والمؤسسي، قائمة على معايير الحوكمة والشفافية والاستدامة التقنية المتقدمة.'}
               </p>
@@ -218,15 +220,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
 
           {/* Public Platform Navigation */}
-          <nav aria-label="روابط المنصة السريعة" className="md:col-span-3 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white">روابط المنصة</h4>
-            <ul className="grid grid-cols-2 md:grid-cols-1 gap-x-4 gap-y-2 text-xs text-blue-100/90">
+          <nav aria-label="روابط المنصة السريعة" className="md:col-span-3 space-y-3.5">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white pb-2 border-b border-white/10">روابط المنصة</h4>
+            <ul className="grid grid-cols-2 md:grid-cols-1 gap-x-4 gap-y-2 text-xs text-blue-100/85">
               {footerQuickLinks.map((link) => (
                 <li key={link.path}>
                   <a
                     href={link.path}
                     onClick={(e) => handleFooterNav(e, link.path)}
-                    className="inline-flex items-center py-0.5 hover:text-[#e5b842] transition-colors font-semibold"
+                    className="inline-flex items-center py-0.5 hover:text-[#e5b842] hover:underline underline-offset-4 transition-colors font-semibold"
                   >
                     {link.label}
                   </a>
@@ -237,7 +239,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
           {/* Contact Info */}
           <div className="md:col-span-4 space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white">بيانات التواصل المعتمدة</h4>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white pb-2 border-b border-white/10">بيانات التواصل المعتمدة</h4>
             <ul className="space-y-3 text-xs text-blue-100">
               <li className="flex items-center gap-2.5">
                 <Globe className="w-4 h-4 text-[#e5b842] shrink-0" />
@@ -273,7 +275,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
         {/* عداد مشاهدات وزيارات المنصة الاحترافي والفخم (Live Platform Views & Engagement Counter) */}
         {settings.value.show_footer_live_counter !== false && (
-        <div className="mt-12 p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-[#051a4c] via-[#083494] to-[#0b56e8]/85 border border-blue-400/30 shadow-2xl relative overflow-hidden">
+        <div className="mt-12 p-5 sm:p-6 rounded-2xl sm:rounded-3xl bg-white/[0.04] backdrop-blur-md border border-white/15 shadow-2xl relative overflow-hidden">
           {/* Subtle glow accent */}
           <div className="absolute top-0 right-0 w-48 h-48 bg-[#c59b27]/10 rounded-full blur-2xl pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-48 h-48 bg-[#0956e8]/15 rounded-full blur-2xl pointer-events-none" />
@@ -281,7 +283,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             {/* Header info */}
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-[#c59b27]/15 border border-[#c59b27]/35 flex items-center justify-center text-[#e5b842] shrink-0 shadow-inner">
+              <div className="w-11 h-11 rounded-xl bg-[#c59b27]/15 border border-[#c59b27]/35 flex items-center justify-center text-[#e5b842] shrink-0 shadow-inner">
                 <Activity className="w-5 h-5 animate-pulse" />
               </div>
               <div>
@@ -300,7 +302,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             {/* Metrics Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 w-full lg:w-auto">
               {/* Metric 1: Total Views */}
-              <div className="bg-[#051a4c]/85 rounded-2xl p-3 sm:p-4 border border-blue-400/25 shadow-sm flex flex-col justify-between">
+              <div className="bg-white/[0.05] hover:bg-white/[0.09] rounded-2xl p-3 sm:p-4 border border-white/12 transition-colors flex flex-col justify-between">
                 <div className="flex items-center justify-between text-blue-100/90 mb-1.5">
                   <span className="text-[10px] font-semibold">إجمالي المشاهدات</span>
                   <Eye className="w-3.5 h-3.5 text-blue-200" />
@@ -312,19 +314,19 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </div>
 
               {/* Metric 2: Today's Visits */}
-              <div className="bg-[#051a4c]/85 rounded-2xl p-3 sm:p-4 border border-blue-400/25 shadow-sm flex flex-col justify-between">
+              <div className="bg-white/[0.05] hover:bg-white/[0.09] rounded-2xl p-3 sm:p-4 border border-white/12 transition-colors flex flex-col justify-between">
                 <div className="flex items-center justify-between text-blue-100/90 mb-1.5">
                   <span className="text-[10px] font-semibold">زيارات اليوم</span>
-                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#e5b842]" />
                 </div>
-                <div className="text-lg sm:text-2xl font-black text-amber-300 tabular-nums tracking-tight">
+                <div className="text-lg sm:text-2xl font-black text-[#e5b842] tabular-nums tracking-tight">
                   {metrics.todayViews.toLocaleString('ar-SA')}
                 </div>
-                <span className="text-[9px] text-amber-300/90 font-medium mt-1">نشاط اليوم</span>
+                <span className="text-[9px] text-[#e5b842]/90 font-medium mt-1">نشاط اليوم</span>
               </div>
 
               {/* Metric 3: Live Active Visitors */}
-              <div className="bg-[#051a4c]/85 rounded-2xl p-3 sm:p-4 border border-blue-400/25 shadow-sm flex flex-col justify-between">
+              <div className="bg-white/[0.05] hover:bg-white/[0.09] rounded-2xl p-3 sm:p-4 border border-white/12 transition-colors flex flex-col justify-between">
                 <div className="flex items-center justify-between text-blue-100/90 mb-1.5">
                   <span className="text-[10px] font-semibold">متصلون الآن</span>
                   <Users className="w-3.5 h-3.5 text-emerald-300" />
@@ -337,7 +339,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </div>
 
               {/* Metric 4: Weekly Growth */}
-              <div className="bg-[#051a4c]/85 rounded-2xl p-3 sm:p-4 border border-blue-400/25 shadow-sm flex flex-col justify-between">
+              <div className="bg-white/[0.05] hover:bg-white/[0.09] rounded-2xl p-3 sm:p-4 border border-white/12 transition-colors flex flex-col justify-between">
                 <div className="flex items-center justify-between text-blue-100/90 mb-1.5">
                   <span className="text-[10px] font-semibold">معدل النمو</span>
                   <TrendingUp className="w-3.5 h-3.5 text-cyan-300" />
@@ -353,7 +355,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         )}
 
         {/* Bottom Bar */}
-        <div className="mt-8 pt-6 border-t border-blue-400/25 flex flex-col sm:flex-row items-center justify-between text-xs text-blue-200/85 gap-4">
+        <div className="mt-8 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between text-xs text-blue-200/80 gap-4">
           <p>
             جميع الحقوق محفوظة © {new Date().getFullYear()} منصة{' '}
             <strong
@@ -371,6 +373,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               {settings.value.name || 'الاجتماعية'}
             </strong>
           </p>
+          <div className="flex items-center gap-4">
+            <a
+              href="/privacy-policy"
+              onClick={(e) => handleFooterNav(e, '/privacy-policy')}
+              className="hover:text-[#e5b842] underline underline-offset-4 transition-colors font-semibold"
+            >
+              سياسة الخصوصية وحماية البيانات
+            </a>
+          </div>
         </div>
       </div>
     </footer>

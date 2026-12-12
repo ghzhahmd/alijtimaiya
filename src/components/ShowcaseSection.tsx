@@ -285,7 +285,7 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ onNavigate, sh
         <section
           id="showcase-section"
           aria-label="جاري تحميل المشاريع والمبادرات والحملات"
-          className="scroll-mt-20 pt-6 pb-12 sm:pt-10 sm:pb-16 lg:pt-12 lg:pb-18 bg-slate-50 border-t border-slate-200/75"
+          className="scroll-mt-20 pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-14 lg:pb-20 bg-[#faf9f6] border-t border-slate-200/80"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="mb-8 space-y-3">
@@ -409,17 +409,18 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ onNavigate, sh
   };
 
   return (
-    <section id="showcase-section" className="scroll-mt-20 pt-3.5 pb-12 sm:pt-5 sm:pb-16 lg:pt-6 lg:pb-18 bg-gradient-to-b from-white via-slate-50/70 to-slate-50 border-t border-slate-200/75 relative overflow-hidden">
-      {/* Decorative background glow */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-blue-100/35 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-10 left-1/4 w-96 h-96 bg-amber-100/30 rounded-full blur-3xl pointer-events-none" />
+    <section id="showcase-section" className="scroll-mt-20 pt-10 pb-14 sm:pt-14 sm:pb-18 lg:pt-16 lg:pb-20 bg-[#faf9f6] border-t border-slate-200/80 relative overflow-hidden">
+      {/* Decorative editorial grid */}
+      <div className="absolute inset-0 editorial-light-grid opacity-70 pointer-events-none" />
+      <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#0956e8]/[0.03] rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-10 left-1/4 w-96 h-96 bg-[#c59b27]/[0.04] rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="mb-6 sm:mb-8 text-right">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-5">
-            <div className="flex items-center gap-2.5 sm:gap-3">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#0956e8] text-[#e5b842] flex items-center justify-center shadow-sm border border-[#c59b27]/40 shrink-0">
+        <div className="mb-7 sm:mb-9 text-right">
+          <div className="pb-4 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#04194a] text-[#e5b842] flex items-center justify-center shadow-sm border border-[#c59b27]/40 shrink-0">
                 <Layers className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
               </div>
               <div>
@@ -439,8 +440,8 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ onNavigate, sh
                   );
                 })()}
                 <div className="flex items-center gap-1 mt-1.5">
-                  <span className="w-8 h-0.5 sm:h-1 rounded-full bg-[#0956e8]" />
-                  <span className="w-3.5 h-0.5 sm:h-1 rounded-full bg-[#c59b27]" />
+                  <span className="w-8 h-0.5 rounded-full bg-[#0956e8]" />
+                  <span className="w-3.5 h-0.5 rounded-full bg-[#c59b27]" />
                 </div>
               </div>
             </div>
@@ -456,7 +457,7 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ onNavigate, sh
                       : '/projects'
                 )
               }
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#0956e8] hover:text-white bg-white hover:bg-[#0956e8] border border-[#0956e8]/25 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#071433] hover:text-white bg-white hover:bg-[#0956e8] border border-slate-200 hover:border-[#0956e8] shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <span>المزيد</span>
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -567,14 +568,14 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ onNavigate, sh
                   <div
                     key={`proj-${proj.id}`}
                     id={`proj-${proj.id}`}
-                    className={`group relative bg-white rounded-3xl border shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 flex flex-col justify-between overflow-hidden text-right ${
+                    className={`group relative bg-white rounded-2xl sm:rounded-3xl border shadow-xs hover:shadow-xl hover:shadow-[#04194a]/10 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden text-right ${
                       isHighlighted
                         ? 'border-blue-500 ring-4 ring-blue-500/40 shadow-xl scale-[1.02]'
-                        : 'border-slate-200/90'
+                        : 'border-slate-200/90 hover:border-[#c59b27]/55'
                     }`}
                   >
-                    {/* Glowing top line indicator */}
-                    <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-blue-600 via-sky-400 to-indigo-600 group-hover:h-2 transition-all duration-300 z-10" />
+                    {/* Top architectural hairline */}
+                    <div className="h-1 w-full bg-gradient-to-r from-[#0956e8] via-sky-400 to-[#04194a] shrink-0" />
 
                     {/* Smart Project Cover Image Banner */}
                     {hasCustomImage && (
@@ -596,18 +597,18 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ onNavigate, sh
                     <div className="p-6 space-y-4">
                       {/* Header tags */}
                       <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-800 border border-blue-200/60">
-                          <FolderKanban className="w-3 h-3 text-blue-600" />
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#0956e8]">
+                          <FolderKanban className="w-3.5 h-3.5 text-[#0956e8]" />
                           <span>مشروع تنموي</span>
                         </span>
 
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
+                      <span className="text-[11px] font-bold text-slate-500">
                         {proj.status === 'ongoing' ? 'جاري التنفيذ' : proj.status === 'completed' ? 'مكتمل' : 'قيد التخطيط'}
                       </span>
                     </div>
 
                     {/* Title */}
-                    <h3 className="text-base font-black text-slate-900 group-hover:text-blue-700 transition-colors line-clamp-2">
+                    <h3 className="text-base font-black text-[#071433] group-hover:text-[#0956e8] transition-colors line-clamp-2">
                       {proj.title}
                     </h3>
 
@@ -616,21 +617,23 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ onNavigate, sh
                       <RichTextTokens text={proj.description || proj.goal} onNavigate={onNavigate} />
                     </p>
 
-                    {/* Meta info chips */}
-                    <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-slate-500">
-                      {proj.location && (
-                        <span className="flex items-center gap-1 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-100">
-                          <MapPin className="w-3 h-3 text-blue-500" />
-                          <span>{proj.location}</span>
-                        </span>
-                      )}
-                      {proj.beneficiary_group && (
-                        <span className="flex items-center gap-1 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-100">
-                          <Users className="w-3 h-3 text-blue-500" />
-                          <span>{proj.beneficiary_group}</span>
-                        </span>
-                      )}
-                    </div>
+                    {/* Clean inline metadata */}
+                    {(proj.location || proj.beneficiary_group) && (
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-[11px] text-slate-500">
+                        {proj.location && (
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin className="w-3.5 h-3.5 text-[#0956e8] shrink-0" />
+                            <span>{proj.location}</span>
+                          </span>
+                        )}
+                        {proj.beneficiary_group && (
+                          <span className="inline-flex items-center gap-1">
+                            <Users className="w-3.5 h-3.5 text-[#c59b27] shrink-0" />
+                            <span>{proj.beneficiary_group}</span>
+                          </span>
+                        )}
+                      </div>
+                    )}
 
                     {/* Progress Bar */}
                     <div className="space-y-1.5 pt-2 border-t border-slate-100">
@@ -695,14 +698,14 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ onNavigate, sh
                 <div
                   key={`init-${init.id}`}
                   id={`init-${init.id}`}
-                  className={`group relative bg-white rounded-3xl border shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 flex flex-col justify-between overflow-hidden text-right ${
+                  className={`group relative bg-white rounded-2xl sm:rounded-3xl border shadow-xs hover:shadow-xl hover:shadow-[#04194a]/10 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden text-right ${
                     isHighlighted
                       ? 'border-purple-500 ring-4 ring-purple-500/40 shadow-xl scale-[1.02]'
-                      : 'border-slate-200/90'
+                      : 'border-slate-200/90 hover:border-[#c59b27]/55'
                   }`}
                 >
-                  {/* Glowing top line indicator */}
-                  <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-purple-600 via-fuchsia-400 to-indigo-600 group-hover:h-2 transition-all duration-300 z-10" />
+                  {/* Top architectural hairline */}
+                  <div className="h-1 w-full bg-gradient-to-r from-purple-600 via-fuchsia-400 to-indigo-600 shrink-0" />
 
                   {/* Smart Initiative Cover Image Banner */}
                   {hasCustomImage && (
@@ -724,18 +727,18 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ onNavigate, sh
                   <div className="p-6 space-y-4">
                     {/* Header tags */}
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-purple-50 text-purple-800 border border-purple-200/60">
-                        <Lightbulb className="w-3 h-3 text-purple-600" />
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-purple-700">
+                        <Lightbulb className="w-3.5 h-3.5 text-purple-600" />
                         <span>مبادرة مجتمعية</span>
                       </span>
 
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-100/70 text-purple-900">
+                      <span className="text-[11px] font-bold text-slate-500">
                         {init.stage === 'idea' ? 'مرحلة الفكرة' : init.stage === 'study' ? 'دراسة الجدوى' : init.stage === 'approved' ? 'معتمدة' : 'قيد التنفيذ'}
                       </span>
                     </div>
 
                     {/* Title */}
-                    <h3 className="text-base font-black text-slate-900 group-hover:text-purple-700 transition-colors line-clamp-2">
+                    <h3 className="text-base font-black text-[#071433] group-hover:text-purple-700 transition-colors line-clamp-2">
                       {init.name}
                     </h3>
 
@@ -744,21 +747,23 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ onNavigate, sh
                       <RichTextTokens text={init.goal || init.solutions || init.problem} onNavigate={onNavigate} />
                     </p>
 
-                    {/* Meta info chips */}
-                    <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-slate-500">
-                      {init.location && (
-                        <span className="flex items-center gap-1 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-100">
-                          <MapPin className="w-3 h-3 text-purple-500" />
-                          <span>{init.location}</span>
-                        </span>
-                      )}
-                      {init.beneficiary_group && (
-                        <span className="flex items-center gap-1 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-100">
-                          <Users className="w-3 h-3 text-purple-500" />
-                          <span>{init.beneficiary_group}</span>
-                        </span>
-                      )}
-                    </div>
+                    {/* Clean inline metadata */}
+                    {(init.location || init.beneficiary_group) && (
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-[11px] text-slate-500">
+                        {init.location && (
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin className="w-3.5 h-3.5 text-purple-500 shrink-0" />
+                            <span>{init.location}</span>
+                          </span>
+                        )}
+                        {init.beneficiary_group && (
+                          <span className="inline-flex items-center gap-1">
+                            <Users className="w-3.5 h-3.5 text-[#c59b27] shrink-0" />
+                            <span>{init.beneficiary_group}</span>
+                          </span>
+                        )}
+                      </div>
+                    )}
 
                     {/* Indicators */}
                     <div className="space-y-1.5 pt-2 border-t border-slate-100">
@@ -820,14 +825,14 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ onNavigate, sh
                 <div
                   key={`camp-${camp.id}`}
                   id={`camp-${camp.id}`}
-                  className={`group relative bg-white rounded-3xl border shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 flex flex-col justify-between overflow-hidden text-right ${
+                  className={`group relative bg-white rounded-2xl sm:rounded-3xl border shadow-xs hover:shadow-xl hover:shadow-[#04194a]/10 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden text-right ${
                     isHighlighted
                       ? 'border-amber-500 ring-4 ring-amber-500/40 shadow-xl scale-[1.02]'
-                      : 'border-slate-200/90'
+                      : 'border-slate-200/90 hover:border-[#c59b27]/55'
                   }`}
                 >
-                  {/* Glowing top line indicator */}
-                  <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-amber-500 via-orange-400 to-rose-500 group-hover:h-2 transition-all duration-300 z-10" />
+                  {/* Top architectural hairline */}
+                  <div className="h-1 w-full bg-gradient-to-r from-[#c59b27] via-amber-400 to-rose-500 shrink-0" />
 
                   {/* Smart Campaign Cover Image Banner */}
                   {hasCustomImage && (
@@ -849,8 +854,8 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ onNavigate, sh
                   <div className="p-6 space-y-4">
                     {/* Header tags */}
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200/60">
-                        <Flame className="w-3 h-3 text-amber-600" />
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-amber-700">
+                        <Flame className="w-3.5 h-3.5 text-amber-600" />
                         <span>حملة اجتماعية جارية</span>
                       </span>
 
@@ -867,7 +872,7 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ onNavigate, sh
                     </div>
 
                     {/* Title */}
-                    <h3 className="text-base font-black text-slate-900 group-hover:text-amber-700 transition-colors line-clamp-2">
+                    <h3 className="text-base font-black text-[#071433] group-hover:text-amber-700 transition-colors line-clamp-2">
                       {camp.title}
                     </h3>
 
@@ -961,9 +966,9 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ onNavigate, sh
 
         {/* View Impact & Portal CTA */}
         {showImpactCta && (
-          <div className="mt-14 p-6 sm:p-8 bg-white rounded-3xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6 text-right">
+          <div className="mt-12 p-6 sm:p-8 bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-6 text-right">
             <div className="space-y-1">
-              <h4 className="text-base font-black text-slate-900">
+              <h4 className="text-base font-black text-[#071433]">
                 هل ترغب في متابعة أثر تبرعك والتقارير المالية والشفافية؟
               </h4>
               <p className="text-xs text-slate-500">
@@ -974,9 +979,9 @@ export const ShowcaseSection: React.FC<ShowcaseSectionProps> = ({ onNavigate, sh
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <button
                 onClick={() => onNavigate('/impact')}
-                className="px-5 py-2.5 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-xl transition flex items-center gap-2 cursor-pointer"
+                className="px-5 py-2.5 text-xs font-bold text-[#0956e8] bg-blue-50/80 hover:bg-blue-100 rounded-xl transition flex items-center gap-2 cursor-pointer"
               >
-                <Award className="w-4 h-4 text-blue-600" />
+                <Award className="w-4 h-4 text-[#0956e8]" />
                 <span>استعراض سجل أثر التبرعات</span>
               </button>
 

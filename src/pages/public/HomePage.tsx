@@ -49,6 +49,7 @@ import { ProductiveFamiliesMarketSection } from '../../components/ProductiveFami
 import { SocialPhotosSection } from '../../components/SocialPhotosSection';
 import { AdBanner } from '../../components/AdBanner';
 import { RichTextTokens } from '../../components/RichTextTokens';
+import { PrivacyNoticeLink } from '../../components/PrivacyNoticeLink';
 import { usePhase2Data } from '../../hooks/usePhase2Data';
 import { resolveHomeSectionTitle } from '../../utils/sectionTitleStyle';
 import { resolveEffectivePrimaryColor } from '../../utils/brandTheme';
@@ -112,6 +113,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
     volunteerShowcaseConfig,
     volunteerApplications: allVolunteerApps,
     transparencyItems: allTransparencyItems,
+    publishedImpactStories,
     impactMakers: allImpactMakers,
     isSyncing,
     hasCompletedInitialSync,
@@ -909,155 +911,197 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
   return (
     <div
       className="min-h-screen flex flex-col overflow-x-hidden w-full max-w-full"
-      style={{ backgroundColor: val.bg_color || '#f8fafc' }}
+      style={{ backgroundColor: val.bg_color || '#faf9f6' }}
     >
       {/* 0. شريط الإعلانات والفرص العلوية (Announcement & Ads Bar) */}
       {showAds && <AdBanner placement="top_header" onNavigate={onNavigate} />}
 
-      {/* 1. قسم الواجهة الرئيسية (Hero Section) */}
+      {/* 1. قسم الواجهة الرئيسية (Institutional Editorial Hero Section) */}
       {showHero && (() => {
         const effectivePrimary = resolveEffectivePrimaryColor(val.primary_color);
         const heroTexts = resolveHeroTexts(val);
         return (
         <section
-          className="relative overflow-hidden bg-gradient-to-br from-[#0b56e8] via-[#083494] to-[#051a4c] text-white pt-8 pb-6 sm:pt-14 sm:pb-9 lg:pt-18 lg:pb-11 w-full max-w-full border-b border-blue-400/20"
+          className="relative overflow-hidden bg-[#04194a] text-white pt-10 pb-10 sm:pt-14 sm:pb-14 lg:pt-16 lg:pb-16 w-full max-w-full border-b border-[#c59b27]/25"
           style={
             val.hero_bg_image_url
               ? {
-                  backgroundImage: `linear-gradient(135deg, rgba(11, 86, 232, 0.72) 0%, rgba(8, 52, 148, 0.62) 52%, rgba(5, 26, 76, 0.92) 100%), url('${val.hero_bg_image_url}')`,
+                  backgroundImage: `linear-gradient(125deg, rgba(4, 25, 74, 0.92) 0%, rgba(7, 49, 135, 0.78) 55%, rgba(9, 86, 232, 0.72) 100%), url('${val.hero_bg_image_url}')`,
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
                 }
               : {
-                  backgroundImage: `linear-gradient(135deg, ${effectivePrimary} 0%, #083494 50%, #051a4c 100%)`,
+                  backgroundImage: `radial-gradient(circle at 18% 20%, rgba(229, 184, 66, 0.14) 0%, transparent 42%), linear-gradient(135deg, ${effectivePrimary} 0%, #07328a 52%, #04194a 100%)`,
                 }
           }
         >
-          {/* Subtle decorative geometry */}
-          <div className="absolute -top-24 right-1/4 w-96 h-96 bg-[#c59b27]/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute inset-0 opacity-15 pointer-events-none overflow-hidden flex items-center justify-center">
-            <img
-              src={resolvePlatformLogo(val.hero_image_url || val.logo_url)}
-              alt=""
-              decoding="async"
-              className="w-64 h-64 sm:w-[450px] sm:h-[450px] object-contain max-w-none rounded-full [mask-image:radial-gradient(circle,black_38%,transparent_72%)]"
-            />
-          </div>
+          {/* Subtle architectural grid & ambient radial light */}
+          <div aria-hidden="true" className="absolute inset-0 editorial-grid-bg opacity-70 pointer-events-none" />
+          <div aria-hidden="true" className="absolute -top-28 right-1/4 w-[28rem] h-[28rem] bg-[#e5b842]/12 rounded-full blur-3xl pointer-events-none" />
+          <div aria-hidden="true" className="absolute -bottom-32 left-1/6 w-[24rem] h-[24rem] bg-sky-400/12 rounded-full blur-3xl pointer-events-none" />
 
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center w-full">
-            {/* Official Name - يظهر فقط عند إدخال نص فعلي غير فارغ */}
-            {heroTexts.showTitle && (
-              <h1
-                className={`font-black tracking-tight ${
-                  heroTexts.showSubtitle || heroTexts.showDescription ? 'mb-3 sm:mb-4' : 'mb-4 sm:mb-6'
-                } drop-shadow-md select-none ${
-                  !val.hero_title_size || val.hero_title_size === 'default'
-                    ? 'text-4xl sm:text-6xl lg:text-7xl xl:text-8xl'
-                    : ''
-                }`}
-                style={{
-                  fontFamily: val.hero_title_font
-                    ? `'${val.hero_title_font}', system-ui, sans-serif`
-                    : (val.site_name_font ? `'${val.site_name_font}', system-ui, sans-serif` : undefined),
-                  fontSize: val.hero_title_size && val.hero_title_size !== 'default' ? val.hero_title_size : undefined,
-                  color: val.hero_title_color || (val.site_name_color && val.site_name_color !== '#0f172a' ? val.site_name_color : '#ffffff'),
-                }}
-              >
-                {heroTexts.title}
-              </h1>
-            )}
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+              {/* Main Editorial Column */}
+              <div className="lg:col-span-8 text-center lg:text-right space-y-5">
+                {/* Official Name - يظهر فقط عند إدخال نص فعلي غير فارغ */}
+                {heroTexts.showTitle && (
+                  <h1
+                    className={`font-black tracking-tight [text-wrap:balance] drop-shadow-md select-none leading-[1.12] ${
+                      !val.hero_title_size || val.hero_title_size === 'default'
+                        ? 'text-4xl sm:text-6xl lg:text-[4.25rem] xl:text-[5rem]'
+                        : ''
+                    }`}
+                    style={{
+                      fontFamily: val.hero_title_font
+                        ? `'${val.hero_title_font}', system-ui, sans-serif`
+                        : (val.site_name_font ? `'${val.site_name_font}', system-ui, sans-serif` : undefined),
+                      fontSize: val.hero_title_size && val.hero_title_size !== 'default' ? val.hero_title_size : undefined,
+                      color: val.hero_title_color || (val.site_name_color && val.site_name_color !== '#0f172a' ? val.site_name_color : '#ffffff'),
+                    }}
+                  >
+                    {heroTexts.title}
+                  </h1>
+                )}
 
-            {/* Official Motto / Subtitle - يظهر فقط عند إدخال نص فعلي غير فارغ */}
-            {heroTexts.showSubtitle && (
-              <p
-                className={`font-bold max-w-3xl mx-auto leading-relaxed ${
-                  heroTexts.showDescription ? 'mb-3 sm:mb-4' : 'mb-4 sm:mb-6'
-                } px-2 ${
-                  !val.hero_subtitle_size || val.hero_subtitle_size === 'default'
-                    ? 'text-base sm:text-xl lg:text-2xl text-amber-300'
-                    : ''
-                }`}
-                style={{
-                  fontFamily: val.hero_subtitle_font ? `'${val.hero_subtitle_font}', system-ui, sans-serif` : undefined,
-                  fontSize: val.hero_subtitle_size && val.hero_subtitle_size !== 'default' ? val.hero_subtitle_size : undefined,
-                  color: val.hero_subtitle_color || (val.hero_subtitle_size && val.hero_subtitle_size !== 'default' ? '#fcd34d' : undefined),
-                }}
-              >
-                {heroTexts.subtitle}
-              </p>
-            )}
+                {/* Official Motto / Subtitle - يظهر فقط عند إدخال نص فعلي غير فارغ */}
+                {heroTexts.showSubtitle && (
+                  <p
+                    className={`font-bold max-w-3xl mx-auto lg:mx-0 leading-relaxed [text-wrap:balance] ${
+                      !val.hero_subtitle_size || val.hero_subtitle_size === 'default'
+                        ? 'text-base sm:text-xl lg:text-2xl text-[#f3d16c]'
+                        : ''
+                    }`}
+                    style={{
+                      fontFamily: val.hero_subtitle_font ? `'${val.hero_subtitle_font}', system-ui, sans-serif` : undefined,
+                      fontSize: val.hero_subtitle_size && val.hero_subtitle_size !== 'default' ? val.hero_subtitle_size : undefined,
+                      color: val.hero_subtitle_color || (val.hero_subtitle_size && val.hero_subtitle_size !== 'default' ? '#f3d16c' : undefined),
+                    }}
+                  >
+                    {heroTexts.subtitle}
+                  </p>
+                )}
 
-            {/* Hero Description - يظهر فقط عند التفعيل وإدخال نص فعلي غير فارغ */}
-            {heroTexts.showDescription && (
-              <p
-                className={`max-w-2xl mx-auto leading-relaxed mb-5 sm:mb-7 px-2 ${
-                  !val.hero_description_size || val.hero_description_size === 'default'
-                    ? 'text-xs sm:text-sm lg:text-base text-blue-100'
-                    : ''
-                }`}
-                style={{
-                  fontFamily: val.hero_description_font ? `'${val.hero_description_font}', system-ui, sans-serif` : undefined,
-                  fontSize: val.hero_description_size && val.hero_description_size !== 'default' ? val.hero_description_size : undefined,
-                  color: val.hero_description_color || (val.hero_description_size && val.hero_description_size !== 'default' ? '#e2e8f0' : undefined),
-                }}
-              >
-                {heroTexts.description}
-              </p>
-            )}
+                {/* Hero Description - يظهر فقط عند التفعيل وإدخال نص فعلي غير فارغ */}
+                {heroTexts.showDescription && (
+                  <p
+                    className={`max-w-2xl mx-auto lg:mx-0 leading-relaxed ${
+                      !val.hero_description_size || val.hero_description_size === 'default'
+                        ? 'text-sm sm:text-base text-blue-100/90'
+                        : ''
+                    }`}
+                    style={{
+                      fontFamily: val.hero_description_font ? `'${val.hero_description_font}', system-ui, sans-serif` : undefined,
+                      fontSize: val.hero_description_size && val.hero_description_size !== 'default' ? val.hero_description_size : undefined,
+                      color: val.hero_description_color || (val.hero_description_size && val.hero_description_size !== 'default' ? '#e2e8f0' : undefined),
+                    }}
+                  >
+                    {heroTexts.description}
+                  </p>
+                )}
 
-            {/* Working Action Buttons & Portal Shortcuts (Mobile-optimized responsive grid) */}
-            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-1 sm:mb-2 w-full max-w-4xl mx-auto px-1">
-              <button
-                onClick={() => {
-                  const target =
-                    document.getElementById('showcase-section') ||
-                    document.getElementById('featured-news-section') ||
-                    document.getElementById('volunteer-opportunities-section') ||
-                    document.getElementById('media-podcast-section');
-                  if (target) {
-                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  } else {
-                    onNavigate('/impact');
-                  }
-                }}
-                className="w-full sm:w-auto min-h-[44px] px-5 py-3 text-xs sm:text-sm font-black text-slate-900 bg-white hover:bg-blue-50 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer hover:shadow-xl"
-              >
-                <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
-                <span>{val.hero_cta_primary || 'استكشف المشاريع والمبادرات'}</span>
-                <ArrowLeft className="w-4 h-4 shrink-0" />
-              </button>
+                {/* Primary & Secondary Action Hierarchy */}
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 pt-1">
+                  <button
+                    onClick={() => {
+                      const target =
+                        document.getElementById('showcase-section') ||
+                        document.getElementById('featured-news-section') ||
+                        document.getElementById('volunteer-opportunities-section') ||
+                        document.getElementById('media-podcast-section');
+                      if (target) {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      } else {
+                        onNavigate('/impact');
+                      }
+                    }}
+                    className="min-h-[48px] px-6 py-3 text-sm font-black text-[#071433] bg-[#e5b842] hover:bg-amber-300 rounded-xl shadow-[0_12px_30px_-8px_rgba(229,184,66,0.48)] transition-all flex items-center justify-center gap-2.5 cursor-pointer whitespace-nowrap"
+                  >
+                    <Sparkles className="w-4 h-4 text-[#071433] shrink-0" />
+                    <span>{val.hero_cta_primary || 'استكشف المشاريع والمبادرات'}</span>
+                    <ArrowLeft className="w-4 h-4 shrink-0" />
+                  </button>
 
-              <button
-                onClick={() => onNavigate('/transparency')}
-                className="flex-1 min-w-[130px] sm:flex-initial min-h-[44px] px-4 py-2.5 sm:px-5 sm:py-3.5 text-xs sm:text-sm font-bold text-white bg-[#1666eb] hover:bg-[#1e74ff] rounded-xl border border-blue-400/40 shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <ShieldCheck className="w-4 h-4 text-amber-300 shrink-0" />
-                <span>بوابة الشفافية</span>
-              </button>
+                  <button
+                    onClick={() => onNavigate('/page/about')}
+                    className="min-h-[48px] px-5 py-3 text-sm font-bold text-white bg-white/10 hover:bg-white/18 rounded-xl border border-white/20 hover:border-[#e5b842]/50 backdrop-blur-md transition-all flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+                  >
+                    <span>{val.hero_cta_secondary || 'عن المنصة ورؤيتها'}</span>
+                    <ChevronLeft className="w-4 h-4 text-[#e5b842] shrink-0" />
+                  </button>
+                </div>
+              </div>
 
-              <button
-                onClick={() => onNavigate('/response')}
-                className="flex-1 min-w-[130px] sm:flex-initial min-h-[44px] px-4 py-2.5 sm:px-5 sm:py-3.5 text-xs sm:text-sm font-bold text-white bg-[#1666eb] hover:bg-[#1e74ff] rounded-xl border border-blue-400/40 shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Inbox className="w-4 h-4 text-amber-300 shrink-0" />
-                <span>مركز الاستجابة</span>
-              </button>
+              {/* Quick Portal Access Architectural Card */}
+              <div className="lg:col-span-4 w-full">
+                <div className="rounded-2xl bg-[#04163f]/75 backdrop-blur-xl border border-white/15 shadow-2xl p-4 sm:p-5 space-y-3.5 text-right">
+                  <div className="flex items-center gap-3 pb-3 border-b border-white/10">
+                    <div className="w-11 h-11 rounded-xl bg-[#0956e8] ring-1 ring-[#e5b842]/55 p-1 flex items-center justify-center shadow-md shrink-0">
+                      <img
+                        src={resolvePlatformLogo(val.hero_image_url || val.logo_url)}
+                        alt={val.name || 'الاجتماعية'}
+                        decoding="async"
+                        className="w-full h-full object-contain rounded-lg"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-xs font-black text-[#e5b842] block">
+                        البوابات الرئيسية
+                      </span>
+                      <span className="text-[11px] text-blue-100/80 block truncate">
+                        وصول مباشر للخدمات والحوكمة
+                      </span>
+                    </div>
+                  </div>
 
-              <button
-                onClick={() => onNavigate('/impact')}
-                className="flex-1 min-w-[120px] sm:flex-initial min-h-[44px] px-4 py-2.5 sm:px-5 sm:py-3.5 text-xs sm:text-sm font-bold text-white bg-[#1666eb] hover:bg-[#1e74ff] rounded-xl border border-blue-400/40 shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <HeartHandshake className="w-4 h-4 text-amber-300 shrink-0" />
-                <span>أثر تبرعك</span>
-              </button>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2">
+                    <button
+                      onClick={() => onNavigate('/transparency')}
+                      className="group w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-white/[0.07] hover:bg-[#0956e8]/45 border border-white/12 hover:border-[#e5b842]/45 transition-all flex items-center justify-between gap-2 cursor-pointer text-right"
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <span className="w-8 h-8 rounded-lg bg-white/10 text-[#e5b842] flex items-center justify-center shrink-0">
+                          <ShieldCheck className="w-4 h-4" />
+                        </span>
+                        <span className="text-xs sm:text-[13px] font-bold text-white truncate">
+                          بوابة الشفافية
+                        </span>
+                      </span>
+                      <ChevronLeft className="w-4 h-4 text-blue-200/70 group-hover:text-[#e5b842] group-hover:-translate-x-0.5 transition-all shrink-0" />
+                    </button>
 
-              <button
-                onClick={() => onNavigate('/page/about')}
-                className="flex-1 min-w-[120px] sm:flex-initial min-h-[44px] px-4 py-2.5 sm:px-5 sm:py-3.5 text-xs sm:text-sm font-bold text-slate-100 hover:text-white bg-white/10 hover:bg-white/18 rounded-xl border border-white/20 backdrop-blur-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>{val.hero_cta_secondary || 'عن المنصة ورؤيتها'}</span>
-                <ChevronLeft className="w-4 h-4 shrink-0" />
-              </button>
+                    <button
+                      onClick={() => onNavigate('/response')}
+                      className="group w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-white/[0.07] hover:bg-[#0956e8]/45 border border-white/12 hover:border-[#e5b842]/45 transition-all flex items-center justify-between gap-2 cursor-pointer text-right"
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <span className="w-8 h-8 rounded-lg bg-white/10 text-[#e5b842] flex items-center justify-center shrink-0">
+                          <Inbox className="w-4 h-4" />
+                        </span>
+                        <span className="text-xs sm:text-[13px] font-bold text-white truncate">
+                          مركز الاستجابة
+                        </span>
+                      </span>
+                      <ChevronLeft className="w-4 h-4 text-blue-200/70 group-hover:text-[#e5b842] group-hover:-translate-x-0.5 transition-all shrink-0" />
+                    </button>
+
+                    <button
+                      onClick={() => onNavigate('/impact')}
+                      className="group w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-white/[0.07] hover:bg-[#0956e8]/45 border border-white/12 hover:border-[#e5b842]/45 transition-all flex items-center justify-between gap-2 cursor-pointer text-right"
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <span className="w-8 h-8 rounded-lg bg-white/10 text-[#e5b842] flex items-center justify-center shrink-0">
+                          <HeartHandshake className="w-4 h-4" />
+                        </span>
+                        <span className="text-xs sm:text-[13px] font-bold text-white truncate">
+                          أثر تبرعك
+                        </span>
+                      </span>
+                      <ChevronLeft className="w-4 h-4 text-blue-200/70 group-hover:text-[#e5b842] group-hover:-translate-x-0.5 transition-all shrink-0" />
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -1084,7 +1128,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       {showMetrics && !hasActiveMetrics && isSyncing && !hasCompletedInitialSync && (
         <section
           aria-label="جاري تحميل عدادات الأثر الرقمية"
-          className="py-10 sm:py-14 bg-gradient-to-br from-[#0b56e8] via-[#083494] to-[#051a4c] text-white border-y border-blue-400/20"
+          className="py-12 sm:py-16 bg-[#04194a] text-white border-y border-[#c59b27]/20"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <div className="h-7 w-64 max-w-full rounded-xl skeleton-shimmer-dark" />
@@ -1104,112 +1148,108 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         </section>
       )}
       {showMetrics && hasActiveMetrics && (
-        <section className="py-10 sm:py-14 bg-gradient-to-br from-[#0b56e8] via-[#083494] to-[#051a4c] text-white border-y border-blue-400/20 relative overflow-hidden">
-          <div className="absolute inset-0 opacity-5 pointer-events-none flex items-center justify-center">
-            <img src={resolvePlatformLogo(val.logo_url)} alt="" loading="lazy" decoding="async" className="w-96 h-96 object-contain" />
-          </div>
+        <section className="py-12 sm:py-16 bg-gradient-to-br from-[#062d7a] via-[#051e57] to-[#04194a] text-white border-y border-[#c59b27]/25 relative overflow-hidden">
+          <div aria-hidden="true" className="absolute inset-0 editorial-grid-bg opacity-55 pointer-events-none" />
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="mb-8 sm:mb-9 text-right">
-              <div className="flex items-center gap-2.5 sm:gap-3">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#0956e8] border border-[#c59b27]/40 text-[#e5b842] flex items-center justify-center shadow-md shrink-0">
-                  <Activity className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+            <div className="mb-8 sm:mb-10 flex flex-wrap items-end justify-between gap-4 text-right pb-5 border-b border-white/12">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#0956e8] border border-[#e5b842]/45 text-[#e5b842] flex items-center justify-center shadow-md shrink-0">
+                  <Activity className="w-5 h-5" />
                 </div>
                 <div>
                   {(() => {
                     const heading = resolveHomeSectionTitle(val, 'metrics', 'عدادات الأثر');
                     return (
-                      <h2 className="text-lg sm:text-2xl font-black text-white tracking-tight" style={heading.style}>
+                      <h2 className="text-xl sm:text-2xl lg:text-[26px] font-black text-white tracking-tight" style={heading.style}>
                         {heading.text}
                       </h2>
                     );
                   })()}
                   <div className="flex items-center gap-1 mt-1.5">
-                    <span className="w-8 h-0.5 sm:h-1 rounded-full bg-amber-400" />
+                    <span className="w-8 h-0.5 sm:h-1 rounded-full bg-[#e5b842]" />
                     <span className="w-3.5 h-0.5 sm:h-1 rounded-full bg-blue-400" />
                   </div>
                 </div>
               </div>
+
+              <button
+                onClick={() => onNavigate('/transparency')}
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-[#071433] bg-[#e5b842] hover:bg-amber-300 rounded-xl shadow-md transition-all cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <ShieldCheck className="w-4 h-4 text-[#071433]" />
+                <span>سجل الشفافية والتقارير المعتمدة</span>
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
               {/* Card 1: إجمالي مبالغ الدعم والتبرعات */}
-              <div className="bg-white/8 hover:bg-white/15 border border-white/15 rounded-2xl p-4 text-center transition flex flex-col justify-between backdrop-blur-xs shadow-xs">
-                <div className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center mx-auto mb-2">
+              <div className="bg-white/[0.06] hover:bg-white/[0.11] border border-white/12 hover:border-[#e5b842]/45 rounded-2xl p-4 sm:p-5 text-center transition-all duration-200 flex flex-col justify-between backdrop-blur-xs">
+                <div className="w-10 h-10 rounded-xl bg-[#e5b842]/18 border border-[#e5b842]/30 text-[#f3d16c] flex items-center justify-center mx-auto mb-3">
                   <Coins className="w-5 h-5" />
                 </div>
-                <div className="text-lg sm:text-xl font-black text-amber-300 tabular-nums">
+                <div className="text-xl sm:text-2xl font-black text-[#f3d16c] tabular-nums tracking-tight">
                   {(liveCounters?.totalDonationAmount || 0).toLocaleString('ar-SA')}
-                  <span className="text-[10px] font-normal mr-1">ر.س</span>
+                  <span className="text-[11px] font-semibold mr-1 text-amber-200/85">ر.س</span>
                 </div>
-                <span className="text-[11px] text-blue-100 font-bold mt-1 block">إجمالي الدعم المحقق</span>
+                <span className="text-xs text-blue-100/90 font-bold mt-1.5 block">إجمالي الدعم المحقق</span>
               </div>
 
               {/* Card 2: المشاريع والبرامج المعتمدة */}
-              <div className="bg-white/8 hover:bg-white/15 border border-white/15 rounded-2xl p-4 text-center transition flex flex-col justify-between backdrop-blur-xs shadow-xs">
-                <div className="w-9 h-9 rounded-xl bg-blue-400/20 text-blue-200 flex items-center justify-center mx-auto mb-2">
+              <div className="bg-white/[0.06] hover:bg-white/[0.11] border border-white/12 hover:border-[#e5b842]/45 rounded-2xl p-4 sm:p-5 text-center transition-all duration-200 flex flex-col justify-between backdrop-blur-xs">
+                <div className="w-10 h-10 rounded-xl bg-blue-400/18 border border-blue-300/25 text-blue-200 flex items-center justify-center mx-auto mb-3">
                   <FolderKanban className="w-5 h-5" />
                 </div>
-                <div className="text-lg sm:text-xl font-black text-white tabular-nums">
+                <div className="text-xl sm:text-2xl font-black text-white tabular-nums tracking-tight">
                   {(liveCounters?.totalProjects || 0).toLocaleString('ar-SA')}
                 </div>
-                <span className="text-[11px] text-blue-100 font-bold mt-1 block">المشاريع المعتمدة</span>
+                <span className="text-xs text-blue-100/90 font-bold mt-1.5 block">المشاريع المعتمدة</span>
               </div>
 
               {/* Card 3: المبادرات التنموية */}
-              <div className="bg-white/8 hover:bg-white/15 border border-white/15 rounded-2xl p-4 text-center transition flex flex-col justify-between backdrop-blur-xs shadow-xs">
-                <div className="w-9 h-9 rounded-xl bg-purple-400/20 text-purple-200 flex items-center justify-center mx-auto mb-2">
+              <div className="bg-white/[0.06] hover:bg-white/[0.11] border border-white/12 hover:border-[#e5b842]/45 rounded-2xl p-4 sm:p-5 text-center transition-all duration-200 flex flex-col justify-between backdrop-blur-xs">
+                <div className="w-10 h-10 rounded-xl bg-indigo-400/18 border border-indigo-300/25 text-indigo-200 flex items-center justify-center mx-auto mb-3">
                   <Compass className="w-5 h-5" />
                 </div>
-                <div className="text-lg sm:text-xl font-black text-white tabular-nums">
+                <div className="text-xl sm:text-2xl font-black text-white tabular-nums tracking-tight">
                   {(liveCounters?.totalInitiatives || 0).toLocaleString('ar-SA')}
                 </div>
-                <span className="text-[11px] text-blue-100 font-bold mt-1 block">المبادرات المجتمعية</span>
+                <span className="text-xs text-blue-100/90 font-bold mt-1.5 block">المبادرات المجتمعية</span>
               </div>
 
               {/* Card 4: ساعات التطوع الموثقة */}
-              <div className="bg-white/8 hover:bg-white/15 border border-white/15 rounded-2xl p-4 text-center transition flex flex-col justify-between backdrop-blur-xs shadow-xs">
-                <div className="w-9 h-9 rounded-xl bg-sky-400/20 text-sky-200 flex items-center justify-center mx-auto mb-2">
+              <div className="bg-white/[0.06] hover:bg-white/[0.11] border border-white/12 hover:border-[#e5b842]/45 rounded-2xl p-4 sm:p-5 text-center transition-all duration-200 flex flex-col justify-between backdrop-blur-xs">
+                <div className="w-10 h-10 rounded-xl bg-sky-400/18 border border-sky-300/25 text-sky-200 flex items-center justify-center mx-auto mb-3">
                   <Clock className="w-5 h-5" />
                 </div>
-                <div className="text-lg sm:text-xl font-black text-white tabular-nums">
+                <div className="text-xl sm:text-2xl font-black text-white tabular-nums tracking-tight">
                   {(liveCounters?.totalVolunteerHours || 0).toLocaleString('ar-SA')}
-                  <span className="text-[10px] font-normal mr-1">ساعة</span>
+                  <span className="text-[11px] font-semibold mr-1 text-blue-200">ساعة</span>
                 </div>
-                <span className="text-[11px] text-blue-100 font-bold mt-1 block">ساعات التطوع</span>
+                <span className="text-xs text-blue-100/90 font-bold mt-1.5 block">ساعات التطوع</span>
               </div>
 
               {/* Card 5: الأسر المنتجة المستفيدة */}
-              <div className="bg-white/8 hover:bg-white/15 border border-white/15 rounded-2xl p-4 text-center transition flex flex-col justify-between backdrop-blur-xs shadow-xs">
-                <div className="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-200 flex items-center justify-center mx-auto mb-2">
+              <div className="bg-white/[0.06] hover:bg-white/[0.11] border border-white/12 hover:border-[#e5b842]/45 rounded-2xl p-4 sm:p-5 text-center transition-all duration-200 flex flex-col justify-between backdrop-blur-xs">
+                <div className="w-10 h-10 rounded-xl bg-amber-400/18 border border-amber-300/25 text-amber-200 flex items-center justify-center mx-auto mb-3">
                   <Users className="w-5 h-5" />
                 </div>
-                <div className="text-lg sm:text-xl font-black text-white tabular-nums">
+                <div className="text-xl sm:text-2xl font-black text-white tabular-nums tracking-tight">
                   {(liveCounters?.totalFamilies || 0).toLocaleString('ar-SA')}
                 </div>
-                <span className="text-[11px] text-blue-100 font-bold mt-1 block">الأسر المنتجة</span>
+                <span className="text-xs text-blue-100/90 font-bold mt-1.5 block">الأسر المنتجة</span>
               </div>
 
               {/* Card 6: الحالات الاجتماعية المستجابة */}
-              <div className="bg-white/8 hover:bg-white/15 border border-white/15 rounded-2xl p-4 text-center transition flex flex-col justify-between backdrop-blur-xs shadow-xs">
-                <div className="w-9 h-9 rounded-xl bg-blue-300/20 text-amber-200 flex items-center justify-center mx-auto mb-2">
+              <div className="bg-white/[0.06] hover:bg-white/[0.11] border border-white/12 hover:border-[#e5b842]/45 rounded-2xl p-4 sm:p-5 text-center transition-all duration-200 flex flex-col justify-between backdrop-blur-xs">
+                <div className="w-10 h-10 rounded-xl bg-emerald-400/18 border border-emerald-300/25 text-emerald-200 flex items-center justify-center mx-auto mb-3">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
-                <div className="text-lg sm:text-xl font-black text-white tabular-nums">
+                <div className="text-xl sm:text-2xl font-black text-white tabular-nums tracking-tight">
                   {(liveCounters?.resolvedCases || 0).toLocaleString('ar-SA')}
                 </div>
-                <span className="text-[11px] text-blue-100 font-bold mt-1 block">الحالات المستجابة</span>
+                <span className="text-xs text-blue-100/90 font-bold mt-1.5 block">الحالات المستجابة</span>
               </div>
-            </div>
-
-            <div className="mt-8 text-center">
-              <button
-                onClick={() => onNavigate('/transparency')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-slate-900 bg-amber-400 hover:bg-amber-300 rounded-xl shadow-md transition cursor-pointer"
-              >
-                <ShieldCheck className="w-4 h-4 text-slate-900" />
-                <span>استعراض سجل الشفافية والتقارير المالية المعتمدة</span>
-                <ChevronLeft className="w-4 h-4" />
-              </button>
             </div>
           </div>
         </section>
@@ -1221,25 +1261,25 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       {/* 3.8 قسم الفرص التطوعية (Volunteer Opportunities Showcase) */}
         <section
           id="volunteer-opportunities-section"
-          className="py-10 sm:py-14 bg-slate-50 border-t border-slate-200/75"
+          className="py-12 sm:py-16 bg-[#faf9f6] border-t border-slate-200/80"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-            <div className="flex items-center justify-between gap-3 text-right">
-              <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#0956e8] text-[#e5b842] flex items-center justify-center shadow-sm border border-[#c59b27]/40 shrink-0 mt-0.5">
-                  <Users className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+            <div className="flex items-end justify-between gap-3 text-right pb-4 border-b border-slate-200/80">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#0956e8] text-[#e5b842] flex items-center justify-center shadow-sm border border-[#c59b27]/40 shrink-0">
+                  <Users className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div className="min-w-0">
                   {(() => {
                     const heading = resolveHomeSectionTitle(val, 'volunteering', 'الفرص');
                     return (
-                      <h2 className="text-lg sm:text-2xl font-black text-[#071433] tracking-tight truncate" style={heading.style}>
+                      <h2 className="text-xl sm:text-2xl font-black text-[#071433] tracking-tight truncate" style={heading.style}>
                         {heading.text}
                       </h2>
                     );
                   })()}
                   <div className="flex items-center gap-1 mt-1.5">
-                    <span className="w-8 h-0.5 sm:h-1 rounded-full bg-blue-700" />
+                    <span className="w-8 h-0.5 sm:h-1 rounded-full bg-[#0956e8]" />
                     <span className="w-3.5 h-0.5 sm:h-1 rounded-full bg-[#c59b27]" />
                   </div>
                 </div>
@@ -1248,7 +1288,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               <button
                 type="button"
                 onClick={() => onNavigate('/volunteers')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#0956e8] hover:text-white bg-white hover:bg-[#0956e8] border border-[#0956e8]/25 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#0956e8] hover:text-white bg-white hover:bg-[#0956e8] border border-[#0956e8]/25 shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <span>المزيد</span>
                 <ArrowLeft className="w-3.5 h-3.5" />
@@ -1423,7 +1463,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                     return (
                       <article
                         key={opp.id}
-                        className="shrink-0 w-[86%] sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.833rem)] snap-start bg-white border border-slate-200 hover:border-[#0956e8]/50 rounded-2xl overflow-hidden flex flex-col justify-between transition-all hover:shadow-md text-right"
+                        className="shrink-0 w-[86%] sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.833rem)] snap-start editorial-card rounded-2xl overflow-hidden flex flex-col justify-between text-right"
                       >
                         <div>
                           {volVis.image && (
@@ -1747,18 +1787,18 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         </section>
       )}
       {showEvents && events.length > 0 && (
-        <section id="events-section" className="py-10 sm:py-14 bg-white border-t border-slate-200/75 overflow-hidden">
+        <section id="events-section" className="py-12 sm:py-16 bg-white border-t border-slate-200/80 overflow-hidden">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="mb-6 sm:mb-7 flex flex-wrap items-end justify-between gap-4 text-right">
-              <div className="flex items-center gap-2.5 sm:gap-3">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#0956e8] text-[#e5b842] flex items-center justify-center shadow-sm border border-[#c59b27]/40 shrink-0">
-                  <Calendar className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+            <div className="mb-6 sm:mb-8 pb-4 border-b border-slate-200/80 flex flex-wrap items-end justify-between gap-4 text-right">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#0956e8] text-[#e5b842] flex items-center justify-center shadow-sm border border-[#c59b27]/40 shrink-0">
+                  <Calendar className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div>
                   {(() => {
                     const heading = resolveHomeSectionTitle(val, 'events', 'فعاليات وأنشطة قادمة');
                     return (
-                      <h2 className="text-lg sm:text-2xl font-black text-[#071433] tracking-tight" style={heading.style}>
+                      <h2 className="text-xl sm:text-2xl font-black text-[#071433] tracking-tight" style={heading.style}>
                         {heading.text}
                       </h2>
                     );
@@ -1773,7 +1813,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               <button
                 type="button"
                 onClick={() => onNavigate('/news-events')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#0956e8] hover:text-white bg-white hover:bg-[#0956e8] border border-[#0956e8]/25 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#0956e8] hover:text-white bg-white hover:bg-[#0956e8] border border-[#0956e8]/25 shadow-2xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <span>المزيد</span>
                 <ArrowLeft className="w-3.5 h-3.5" />
@@ -1790,10 +1830,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                   <article
                     key={keyPrefix}
                     onClick={() => handleEventCardClick(keyPrefix)}
-                    className={`group/card shrink-0 w-[290px] sm:w-[335px] lg:w-[360px] bg-white border rounded-2xl overflow-hidden shadow-xs hover:shadow-xl hover:shadow-[#071433]/10 hover:-translate-y-1 transition-all duration-300 flex flex-col cursor-pointer ${
+                    className={`group/card shrink-0 w-[290px] sm:w-[335px] lg:w-[360px] editorial-card rounded-2xl overflow-hidden flex flex-col cursor-pointer ${
                       isCardPaused
-                        ? 'border-[#c59b27] ring-2 ring-[#c59b27]/25 shadow-lg'
-                        : 'border-slate-200/90 hover:border-[#c59b27]/60'
+                        ? '!border-[#c59b27] ring-2 ring-[#c59b27]/25 shadow-lg'
+                        : ''
                     }`}
                   >
                     {/* Media / Logo Showcase */}
@@ -1828,10 +1868,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                       )}
 
                       <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2 z-10">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-[#0742b5]/85 text-amber-300 border border-amber-400/30 backdrop-blur-md shadow-xs">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#0742b5]/90 text-amber-300 border border-amber-400/30 backdrop-blur-md shadow-xs">
                           فعالية مجتمعية
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-[#06328a]/85 text-white border border-white/20 backdrop-blur-md shadow-xs">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#04194a]/85 text-white border border-white/20 backdrop-blur-md shadow-xs tabular-nums">
                           <Calendar className="w-3 h-3 text-amber-300" />
                           <span>{ev.date}</span>
                         </span>
@@ -1841,7 +1881,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                     {/* Body */}
                     <div className="p-5 flex-1 flex flex-col justify-between gap-3 bg-white">
                       <div className="space-y-1.5 text-right">
-                        <h3 className="text-base font-black text-slate-900 leading-snug line-clamp-1 group-hover/card:text-blue-700 transition-colors">
+                        <h3 className="text-base font-black text-[#071433] leading-snug line-clamp-1 group-hover/card:text-[#0956e8] transition-colors">
                           {ev.title}
                         </h3>
                         <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
@@ -1855,11 +1895,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
 
                       <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500">
                         <span className="flex items-center gap-1.5 min-w-0 truncate">
-                          <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                          <span className="truncate font-medium text-slate-700">{ev.location}</span>
+                          <MapPin className="w-3.5 h-3.5 text-[#0956e8] shrink-0" />
+                          <span className="truncate font-semibold text-slate-700">{ev.location}</span>
                         </span>
                         {ev.time && (
-                          <span className="flex items-center gap-1 shrink-0 text-[11px] font-semibold text-slate-500">
+                          <span className="flex items-center gap-1 shrink-0 text-[11px] font-semibold text-slate-500 tabular-nums">
                             <Clock className="w-3.5 h-3.5 text-[#c59b27]" />
                             <span>{ev.time}</span>
                           </span>
@@ -1910,48 +1950,109 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           impact: (
             <>
       {/* 5. قصص الأثر (Impact Stories) */}
-      {showImpact && impactProjects.length > 0 && (
-        <section className="py-10 sm:py-14 bg-slate-50 border-t border-slate-200/80">
+      {showImpact && (publishedImpactStories.length > 0 || impactProjects.length > 0) && (
+        <section className="py-12 sm:py-16 bg-[#faf9f6] border-t border-slate-200/80">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="mb-8 text-right">
-              <div className="flex items-center gap-2.5 sm:gap-3">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#0956e8] via-[#0742b5] to-[#06328a] text-amber-300 flex items-center justify-center shadow-sm shadow-blue-900/15 border border-blue-400/25 shrink-0">
-                  <HeartHandshake className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+            <div className="mb-8 pb-4 border-b border-slate-200/80 flex flex-wrap items-end justify-between gap-4 text-right">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#0956e8] text-[#e5b842] flex items-center justify-center shadow-sm border border-[#c59b27]/40 shrink-0">
+                  <HeartHandshake className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div>
                   {(() => {
                     const heading = resolveHomeSectionTitle(val, 'impact', 'قصص الأثر');
                     return (
-                      <h2 className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight" style={heading.style}>
+                      <h2 className="text-xl sm:text-2xl font-black text-[#071433] tracking-tight" style={heading.style}>
                         {heading.text}
                       </h2>
                     );
                   })()}
                   <div className="flex items-center gap-1 mt-1.5">
-                    <span className="w-8 h-0.5 sm:h-1 rounded-full bg-blue-700" />
+                    <span className="w-8 h-0.5 sm:h-1 rounded-full bg-[#0956e8]" />
                     <span className="w-3.5 h-0.5 sm:h-1 rounded-full bg-[#c59b27]" />
                   </div>
                 </div>
               </div>
-              <p className="text-xs sm:text-sm text-slate-500 mt-3 max-w-2xl leading-relaxed">
-                قصص حقيقية توثق التحول الإيجابي في حياة المستفيدين والمجتمعات.
-              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="text-xs sm:text-sm text-slate-600 max-w-xl leading-relaxed">
+                  قصص حقيقية موثقة ميدانياً ومصرّح بنشرها توثق التحول الإيجابي في حياة المستفيدين.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/impact')}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#0956e8] text-xs font-bold text-[#0956e8] transition cursor-pointer shrink-0"
+                >
+                  <span>عرض كافة قصص الأثر</span>
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {publishedImpactStories.slice(0, 6).map((story) => {
+                const maker = allImpactMakers.find((m) => m.id === story.impact_maker_id);
+                return (
+                  <article key={story.id} className="editorial-card rounded-2xl overflow-hidden flex flex-col justify-between text-right">
+                    <div>
+                      <div className="h-1 w-full bg-gradient-to-l from-[#0956e8] to-[#c59b27]" />
+                      <div className="p-6 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
+                          <span className="text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg inline-flex items-center gap-1">
+                            <CheckCircle2 className="w-3 h-3" />
+                            <span>قصة أثر موثقة</span>
+                          </span>
+                          {maker && (
+                            <span className="text-[#0956e8] bg-blue-50 px-2 py-0.5 rounded-lg truncate max-w-[160px]">
+                              {maker.name}
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="text-sm font-black text-slate-900">{story.title}</h3>
+                        <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed line-clamp-4">
+                          <RichTextTokens text={story.story_text || story.summary} onNavigate={onNavigate} variant="light" />
+                        </p>
+                      </div>
+                    </div>
+                    <div className="px-6 py-3.5 bg-slate-50/70 border-t border-slate-100 text-[11px] font-semibold text-slate-600 flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Users className="w-3.5 h-3.5 text-[#0956e8] shrink-0" />
+                        <span>المستفيدون: {Number(story.beneficiaries_count || 0).toLocaleString('ar-SA')}</span>
+                      </span>
+                      {story.location && (
+                        <span className="inline-flex items-center gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-[#c59b27] shrink-0" />
+                          <span>{story.location}</span>
+                        </span>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+
               {impactProjects.map((p) => (
-                <div key={p.id} className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-3">
-                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
-                    مشروع: {p.title}
-                  </span>
-                    <p className="text-xs text-slate-600 leading-relaxed">
-                      <RichTextTokens text={p.impact_summary} onNavigate={onNavigate} variant="light" />
-                    </p>
-                  <div className="text-xs text-slate-500 pt-2 border-t flex justify-between">
-                    <span>المستفيدون: {p.beneficiary_group}</span>
-                    <span>الموقع: {p.location}</span>
+                <article key={p.id} className="editorial-card rounded-2xl overflow-hidden flex flex-col justify-between text-right">
+                  <div>
+                    <div className="h-1 w-full bg-gradient-to-l from-[#0956e8] to-[#c59b27]" />
+                    <div className="p-6 space-y-3">
+                      <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#0956e8]">
+                        <span className="truncate">مشروع: {p.title}</span>
+                      </div>
+                      <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                        <RichTextTokens text={p.impact_summary} onNavigate={onNavigate} variant="light" />
+                      </p>
+                    </div>
                   </div>
-                </div>
+                  <div className="px-6 py-3.5 bg-slate-50/70 border-t border-slate-100 text-[11px] font-semibold text-slate-600 flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Users className="w-3.5 h-3.5 text-[#0956e8] shrink-0" />
+                      <span>المستفيدون: {p.beneficiary_group}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-[#c59b27] shrink-0" />
+                      <span>{p.location}</span>
+                    </span>
+                  </div>
+                </article>
               ))}
             </div>
           </div>
@@ -1967,7 +2068,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           id="partners"
           dir="rtl"
           aria-label="جاري تحميل الشركاء"
-          className="py-12 sm:py-16 bg-slate-50 border-t border-slate-200/75"
+          className="py-12 sm:py-16 bg-white border-t border-slate-200/80"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <div className="h-7 w-48 rounded-xl skeleton-shimmer" />
@@ -1986,19 +2087,19 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         <section
           id="partners"
           dir="rtl"
-          className="py-12 sm:py-16 bg-gradient-to-b from-white via-slate-50 to-white border-t border-slate-200/75 overflow-hidden"
+          className="py-12 sm:py-16 bg-white border-t border-slate-200/80 overflow-hidden"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 text-right">
-              <div className="flex items-start gap-2.5 sm:gap-3">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#0956e8] text-[#e5b842] flex items-center justify-center shadow-sm border border-[#c59b27]/40 shrink-0 mt-0.5">
-                  <Handshake className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-4 border-b border-slate-200/80 text-right">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#0956e8] text-[#e5b842] flex items-center justify-center shadow-sm border border-[#c59b27]/40 shrink-0">
+                  <Handshake className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div>
                   {(() => {
                     const heading = resolveHomeSectionTitle(val, 'partners', 'شركاؤنا');
                     return (
-                      <h2 className="text-lg sm:text-2xl font-black text-[#071433] tracking-tight" style={heading.style}>
+                      <h2 className="text-xl sm:text-2xl font-black text-[#071433] tracking-tight" style={heading.style}>
                         {heading.text}
                       </h2>
                     );
@@ -2020,8 +2121,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               >
                 {partners.length > 1 && (
                   <>
-                    <div className="hidden sm:block pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-slate-50 to-transparent z-10" />
-                    <div className="hidden sm:block pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-slate-50 to-transparent z-10" />
+                    <div className="hidden sm:block pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white to-transparent z-10" />
+                    <div className="hidden sm:block pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-white to-transparent z-10" />
                   </>
                 )}
 
@@ -2046,7 +2147,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                     return (
                       <article
                         key={cardKey}
-                        className="group w-[250px] sm:w-[276px] lg:w-[290px] shrink-0 bg-white border border-slate-200/90 rounded-2xl overflow-hidden flex flex-col justify-between text-center shadow-xs hover:shadow-xl hover:shadow-[#071433]/10 hover:-translate-y-1 hover:border-[#c59b27]/60 transition-all duration-300 select-none"
+                        className="group w-[250px] sm:w-[276px] lg:w-[290px] shrink-0 editorial-card rounded-2xl overflow-hidden flex flex-col justify-between text-center select-none"
                       >
                         <div className={shouldShowText ? '' : 'flex-1 flex flex-col'}>
                           <div className="h-1 w-full bg-gradient-to-l from-[#06328a] via-[#0956e8] to-[#c59b27] shrink-0" />
@@ -2092,7 +2193,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                             </h3>
 
                             {shouldShowRole && classificationText && (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-blue-50/80 border border-blue-100 text-[11px] font-bold text-[#0956e8]">
+                              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#0956e8]">
                                 <Award className="w-3.5 h-3.5 text-[#c59b27] shrink-0" />
                                 <span className="line-clamp-1">{classificationText}</span>
                               </span>
@@ -2174,20 +2275,21 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
 
             {/* بطاقة دعوة الشراكة المؤسسية (انضم كشريك) - قابلة للتعديل والإظهار/الإخفاء من لوحة الإدارة */}
             {partnersShowcaseConfig.invite_card.is_visible && (
-              <div className="mt-8 sm:mt-10 relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b56e8] via-[#083494] to-[#051a4c] text-white p-5 sm:p-8 lg:p-10 shadow-xl shadow-blue-950/15 border border-blue-400/25">
-                <div className="absolute -top-20 -right-16 w-60 h-60 bg-[#c59b27]/20 rounded-full blur-3xl pointer-events-none" />
-                <div className="absolute -bottom-24 -left-16 w-64 h-64 bg-sky-400/20 rounded-full blur-3xl pointer-events-none" />
+              <div className="mt-8 sm:mt-10 relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#073799] via-[#062468] to-[#04194a] text-white p-6 sm:p-8 lg:p-10 shadow-xl shadow-blue-950/15 border border-[#c59b27]/25">
+                <div aria-hidden="true" className="absolute inset-0 editorial-grid-bg opacity-50 pointer-events-none" />
+                <div className="absolute -top-20 -right-16 w-60 h-60 bg-[#c59b27]/15 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-24 -left-16 w-64 h-64 bg-sky-400/15 rounded-full blur-3xl pointer-events-none" />
 
                 <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 text-right">
                   <div className="space-y-2.5 min-w-0 w-full lg:max-w-2xl">
                     {partnersShowcaseConfig.invite_card.badge && (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/10 border border-amber-300/35 text-amber-300 text-xs font-bold backdrop-blur-xs">
-                        <Sparkles className="w-3.5 h-3.5" />
+                      <span className="inline-flex items-center gap-1.5 text-[#f3d16c] text-xs font-extrabold">
+                        <Sparkles className="w-3.5 h-3.5 shrink-0" />
                         <span>{partnersShowcaseConfig.invite_card.badge}</span>
                       </span>
                     )}
 
-                    <h3 className="text-[clamp(0.75rem,3.35vw,1.5rem)] font-black text-white leading-snug whitespace-nowrap tracking-tight">
+                    <h3 className="text-lg sm:text-2xl font-black text-white leading-snug [text-wrap:balance] tracking-tight">
                       {partnersShowcaseConfig.invite_card.title}
                     </h3>
 
@@ -2207,7 +2309,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                     <button
                       type="button"
                       onClick={() => onNavigate('/response?type=partnership')}
-                      className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-lg shadow-amber-900/25 transition-all cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#e5b842] hover:bg-amber-300 text-[#071433] font-black text-sm shadow-lg shadow-amber-900/25 transition-all cursor-pointer whitespace-nowrap"
                     >
                       <Handshake className="w-4 h-4 shrink-0" />
                       <span>{partnersShowcaseConfig.invite_card.cta_text || 'انضم كشريك'}</span>
@@ -2223,20 +2325,21 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             </>
           ),
           cta: showCta ? (
-      <section className="py-12 sm:py-16 bg-gradient-to-br from-[#0b56e8] via-[#083494] to-[#051a4c] text-white relative overflow-hidden border-y border-blue-400/20">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-          <div className="inline-flex p-2 rounded-xl bg-[#c59b27]/15 border border-[#c59b27]/35 mb-3">
+      <section className="py-12 sm:py-16 bg-gradient-to-br from-[#073799] via-[#062468] to-[#04194a] text-white relative overflow-hidden border-y border-[#c59b27]/25">
+        <div aria-hidden="true" className="absolute inset-0 editorial-grid-bg opacity-55 pointer-events-none" />
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 space-y-4">
+          <div className="inline-flex p-2.5 rounded-xl bg-[#e5b842]/15 border border-[#e5b842]/35">
             <ShieldCheck className="w-6 h-6 text-[#e5b842]" />
           </div>
           {(() => {
             const heading = resolveHomeSectionTitle(val, 'cta', 'كن جزءاً من مسيرة البناء والإصلاح الاجتماعي');
             return (
-              <h2 className="text-3xl sm:text-4xl font-black mb-3" style={heading.style}>
+              <h2 className="text-2xl sm:text-4xl font-black leading-tight [text-wrap:balance]" style={heading.style}>
                 {heading.text}
               </h2>
             );
           })()}
-          <p className="text-sm sm:text-base text-blue-100 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-sm sm:text-base text-blue-100/90 max-w-2xl mx-auto leading-relaxed">
             تسعى منصة الاجتماعية إلى دمج الكفاءات المخلصة مع الحلول الرقمية الذكية لتأسيس نموذج اجتماعي رائد ومستدام.
           </p>
         </div>
@@ -2246,17 +2349,17 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             <>
       {/* 8. إنجازاتنا (Our Achievements) */}
       {showAchievements && hasActiveAchievements && (
-        <section className="py-10 sm:py-14 bg-slate-50 border-t border-slate-200/75">
+        <section className="py-12 sm:py-16 bg-[#faf9f6] border-t border-slate-200/80">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-2.5 sm:gap-3 mb-7 text-right">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#0956e8] text-[#e5b842] flex items-center justify-center shadow-sm border border-[#c59b27]/40 shrink-0">
-                <Award className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+            <div className="flex items-center gap-3 mb-7 pb-4 border-b border-slate-200/80 text-right">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#0956e8] text-[#e5b842] flex items-center justify-center shadow-sm border border-[#c59b27]/40 shrink-0">
+                <Award className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <div>
                 {(() => {
                   const heading = resolveHomeSectionTitle(val, 'achievements', 'إنجازاتنا');
                   return (
-                    <h2 className="text-lg sm:text-2xl font-black text-[#071433] tracking-tight" style={heading.style}>
+                    <h2 className="text-xl sm:text-2xl font-black text-[#071433] tracking-tight" style={heading.style}>
                       {heading.text}
                     </h2>
                   );
@@ -2273,23 +2376,26 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 <article
                   key={ach.id}
                   onClick={() => onNavigate(ach.targetPath)}
-                  className="bg-white border border-slate-200 hover:border-[#0956e8]/50 rounded-2xl p-5 flex flex-col justify-between gap-3 transition-all hover:shadow-md cursor-pointer"
+                  className="group editorial-card rounded-2xl overflow-hidden flex flex-col justify-between cursor-pointer"
                 >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
-                      <span className="text-[#0956e8]">{ach.categoryLabel}</span>
-                      <span className="text-[#a07c1b] tabular-nums">{ach.metricText}</span>
+                  <div>
+                    <div className="h-1 w-full bg-gradient-to-l from-[#0956e8] to-[#c59b27]" />
+                    <div className="p-5 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
+                        <span className="text-[#0956e8]">{ach.categoryLabel}</span>
+                        <span className="text-[#a07c1b] tabular-nums">{ach.metricText}</span>
+                      </div>
+                      <h3 className="text-sm sm:text-base font-black text-[#071433] group-hover:text-[#0956e8] transition-colors leading-snug">
+                        {ach.title}
+                      </h3>
+                      <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                        {ach.summary}
+                      </p>
                     </div>
-                    <h3 className="text-sm sm:text-base font-black text-[#071433] leading-snug">
-                      {ach.title}
-                    </h3>
-                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                      {ach.summary}
-                    </p>
                   </div>
-                  <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-[#0956e8]">
+                  <div className="px-5 py-3 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-[#0956e8]">
                     <span>استعراض التفاصيل الموثقة</span>
-                    <ChevronLeft className="w-3.5 h-3.5" />
+                    <ChevronLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
                   </div>
                 </article>
               ))}
@@ -2669,6 +2775,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-[#0956e8] outline-none resize-none"
                   />
                 </div>
+                <PrivacyNoticeLink
+                  actionLabel="بإرسال طلب التطوع"
+                  onNavigate={onNavigate}
+                  onBeforeNavigate={() => setApplyVolTarget(null)}
+                />
                 <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
                   <button
                     type="button"

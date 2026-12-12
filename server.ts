@@ -122,7 +122,15 @@ function getSupabaseForRequest(req: Request): SupabaseClient | null {
   const headerToken = typeof supaTokenHeader === 'string' ? supaTokenHeader.trim() : '';
   const authHeader = req.headers.authorization;
   const bearerToken = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7).trim() : '';
-  const supaJwt = headerToken || (bearerToken && !verifyJwt(bearerToken) ? bearerToken : '');
+  let isServerJwt = false;
+  if (bearerToken) {
+    try {
+      isServerJwt = Boolean(verifyJwt(bearerToken));
+    } catch {
+      isServerJwt = false;
+    }
+  }
+  const supaJwt = headerToken || (bearerToken && !isServerJwt ? bearerToken : '');
 
   if (supaJwt && SUPABASE_URL && SUPABASE_KEY) {
     try {
@@ -150,7 +158,7 @@ function createSupabaseClientWithToken(accessToken?: string): SupabaseClient | n
   return supabaseServer;
 }
 
-// مسار ملف الأسرار الآمن على مستوى السيرفر (مستبعد من Git والمتصفح)
+// مسار ملف الأسرار الآمن على مستوى السيرفر في التطوير المحلي فقط (مستبعد من Git والمتصفح)
 const SECRETS_FILE = path.resolve(process.cwd(), '.server_secrets.json');
 
 interface ServerSecrets {
@@ -162,7 +170,12 @@ interface ServerSecrets {
   last_status?: string;
 }
 
+const prodRuntimeAiState: Omit<ServerSecrets, 'gemini_api_key'> = {};
+
 function readServerSecrets(): ServerSecrets {
+  if (isProd) {
+    return { ...prodRuntimeAiState };
+  }
   try {
     if (fs.existsSync(SECRETS_FILE)) {
       const data = fs.readFileSync(SECRETS_FILE, 'utf-8');
@@ -175,14 +188,29 @@ function readServerSecrets(): ServerSecrets {
 }
 
 function writeServerSecrets(secrets: ServerSecrets): void {
+  if (isProd) {
+    // في بيئة الإنتاج (Vercel) لا يُكتب ملف أسرار على القرص ويُعتمد على process.env.GEMINI_API_KEY فقط
+    prodRuntimeAiState.selected_model = secrets.selected_model ?? prodRuntimeAiState.selected_model;
+    prodRuntimeAiState.is_enabled = secrets.is_enabled ?? prodRuntimeAiState.is_enabled;
+    prodRuntimeAiState.usage_count = secrets.usage_count ?? prodRuntimeAiState.usage_count;
+    prodRuntimeAiState.last_tested = secrets.last_tested ?? prodRuntimeAiState.last_tested;
+    prodRuntimeAiState.last_status = secrets.last_status ?? prodRuntimeAiState.last_status;
+    return;
+  }
   try {
-    fs.writeFileSync(SECRETS_FILE, JSON.stringify(secrets, null, 2), 'utf-8');
+    fs.writeFileSync(SECRETS_FILE, JSON.stringify(secrets, null, 2), { encoding: 'utf-8', mode: 0o600 });
+    try {
+      fs.chmodSync(SECRETS_FILE, 0o600);
+    } catch {}
   } catch (err) {
     console.error('فشل حفظ ملف الأسرار على الخادم:', err);
   }
 }
 
 function getActiveApiKey(): string {
+  if (isProd) {
+    return (process.env.GEMINI_API_KEY || '').trim();
+  }
   const secrets = readServerSecrets();
   if (secrets.gemini_api_key && secrets.gemini_api_key.trim().length > 0) {
     return secrets.gemini_api_key.trim();
@@ -200,7 +228,18 @@ function maskApiKey(key: string): string {
 // ==============================================================================
 // 2. محرك JWT وتأمين الجلسات (JWT Engine & Session Token Security)
 // ==============================================================================
-const JWT_SECRET = process.env.JWT_SECRET || process.env.AUTH_SECRET || 'al_ijtimaiah_secure_enterprise_salt_2026_super_key';
+const EPHEMERAL_DEV_JWT_SECRET = !isProd ? crypto.randomBytes(32).toString('hex') : '';
+
+function resolveJwtSecretOrThrow(): string {
+  const envSecret = (process.env.JWT_SECRET || process.env.AUTH_SECRET || '').trim();
+  if (envSecret) {
+    return envSecret;
+  }
+  if (process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL)) {
+    throw new Error('خطأ أمني: يجب ضبط متغير البيئة JWT_SECRET أو AUTH_SECRET في بيئة الإنتاج.');
+  }
+  return EPHEMERAL_DEV_JWT_SECRET;
+}
 
 function base64UrlEncode(str: string): string {
   return Buffer.from(str)
@@ -229,6 +268,7 @@ export interface ServerJwtPayload {
 }
 
 export function signJwt(payload: Record<string, any>, expiresInSeconds: number = 7 * 24 * 3600): string {
+  const jwtSecret = resolveJwtSecretOrThrow();
   const header = { alg: 'HS256', typ: 'JWT' };
   const now = Math.floor(Date.now() / 1000);
   const fullPayload: ServerJwtPayload = {
@@ -244,7 +284,7 @@ export function signJwt(payload: Record<string, any>, expiresInSeconds: number =
   const encodedHeader = base64UrlEncode(JSON.stringify(header));
   const encodedPayload = base64UrlEncode(JSON.stringify(fullPayload));
   const signature = crypto
-    .createHmac('sha256', JWT_SECRET)
+    .createHmac('sha256', jwtSecret)
     .update(`${encodedHeader}.${encodedPayload}`)
     .digest('base64')
     .replace(/=/g, '')
@@ -255,20 +295,23 @@ export function signJwt(payload: Record<string, any>, expiresInSeconds: number =
 }
 
 export function verifyJwt(token: string): ServerJwtPayload | null {
+  const jwtSecret = resolveJwtSecretOrThrow();
   if (!token || typeof token !== 'string') return null;
   const parts = token.split('.');
   if (parts.length !== 3) return null;
 
   const [encodedHeader, encodedPayload, signature] = parts;
   const expectedSignature = crypto
-    .createHmac('sha256', JWT_SECRET)
+    .createHmac('sha256', jwtSecret)
     .update(`${encodedHeader}.${encodedPayload}`)
     .digest('base64')
     .replace(/=/g, '')
     .replace(/\+/g, '-')
     .replace(/\//g, '_');
 
-  if (signature !== expectedSignature) {
+  const sigBuf = Buffer.from(signature);
+  const expBuf = Buffer.from(expectedSignature);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
     return null;
   }
 
@@ -640,7 +683,13 @@ export async function resolveUserFromRequest(req: Request): Promise<Authenticate
 
   for (const token of candidates) {
     // 1. التحقق من توكن JWT المشفر الخاص بالخادم
-    const jwtPayload = verifyJwt(token);
+    let jwtPayload: ServerJwtPayload | null = null;
+    try {
+      jwtPayload = verifyJwt(token);
+    } catch (jwtErr: any) {
+      console.error('[JWT Security Error]:', jwtErr?.message || jwtErr);
+      jwtPayload = null;
+    }
     if (jwtPayload && jwtPayload.sub) {
       const role = await resolveUserRoleFromDb(
         jwtPayload.sub,
@@ -670,7 +719,7 @@ export async function resolveUserFromRequest(req: Request): Promise<Authenticate
 }
 
 // مسار فحص صحة الخادم والخدمات المتصلة
-app.get('/api/health', async (_req: Request, res: Response) => {
+app.get('/api/health', async (req: Request, res: Response) => {
   let isDbConnected = false;
   let dbMessage = 'قاعدة البيانات السحابية غير مهيأة';
 
@@ -688,23 +737,32 @@ app.get('/api/health', async (_req: Request, res: Response) => {
     }
   }
 
-  const activeKey = getActiveApiKey();
-
-  res.json({
+  const authUser = await resolveUserFromRequest(req).catch(() => null);
+  const payload: Record<string, any> = {
     status: 'ok',
     timestamp: new Date().toISOString(),
     service: 'Al-Ijtimaiah Unified Enterprise Server',
     database: {
       connected: isDbConnected,
-      url: SUPABASE_URL,
-      serviceRoleConfigured: HAS_SERVICE_ROLE_KEY,
       message: dbMessage,
+      ...(authUser?.canAccessAdmin
+        ? {
+            url: SUPABASE_URL,
+            serviceRoleConfigured: HAS_SERVICE_ROLE_KEY,
+          }
+        : {}),
     },
-    ai: {
+  };
+
+  if (authUser?.canAccessAdmin) {
+    const activeKey = getActiveApiKey();
+    payload.ai = {
       hasKey: Boolean(activeKey),
       model: resolveSafeGeminiModel(readServerSecrets().selected_model),
-    },
-  });
+    };
+  }
+
+  res.json(payload);
 });
 
 // ==============================================================================
@@ -812,53 +870,61 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
 
 // مسار توليد أو تجديد توكن الجلسة المشفر - يتحقق بدقة من جلسة Supabase الفعلية
 app.post('/api/auth/session-token', async (req: Request, res: Response) => {
-  const token = req.body?.access_token || req.body?.token || extractTokenFromReq(req);
-  if (!token) {
-    return res.status(401).json({ success: false, error: 'رمز جلسة Supabase مطلوب للتحقق من هوية المستخدم' });
-  }
+  try {
+    const token = req.body?.access_token || req.body?.token || extractTokenFromReq(req);
+    if (!token) {
+      return res.status(401).json({ success: false, error: 'رمز جلسة Supabase مطلوب للتحقق من هوية المستخدم' });
+    }
 
-  if (!supabaseServer) {
-    return res.status(503).json({ success: false, error: 'خدمة التحقق من قاعدة البيانات غير متصلة' });
-  }
+    if (!supabaseServer) {
+      return res.status(503).json({ success: false, error: 'خدمة التحقق من قاعدة البيانات غير متصلة' });
+    }
 
-  // تحقق حقيقي من الجلسة عبر Supabase Auth
-  const { data: authData, error: authErr } = await supabaseServer.auth.getUser(token);
-  if (authErr || !authData?.user) {
-    return res.status(401).json({ success: false, error: 'جلسة Supabase غير صالحة أو منتهية الصلاحية' });
-  }
+    // تحقق حقيقي من الجلسة عبر Supabase Auth
+    const { data: authData, error: authErr } = await supabaseServer.auth.getUser(token);
+    if (authErr || !authData?.user) {
+      return res.status(401).json({ success: false, error: 'جلسة Supabase غير صالحة أو منتهية الصلاحية' });
+    }
 
-  const user = authData.user;
-  const cleanEmail = (user.email || '').trim().toLowerCase();
+    const user = authData.user;
+    const cleanEmail = (user.email || '').trim().toLowerCase();
 
-  // استعلام الدور الفعلي من قاعدة البيانات حصرياً
-  const roleSlug = await resolveUserRoleFromDb(user.id, cleanEmail, token, 'regular_user');
+    // استعلام الدور الفعلي من قاعدة البيانات حصرياً
+    const roleSlug = await resolveUserRoleFromDb(user.id, cleanEmail, token, 'regular_user');
 
-  const canAccessAdmin = ADMIN_ROLES.has(roleSlug);
+    const canAccessAdmin = ADMIN_ROLES.has(roleSlug);
 
-  const serverJwt = signJwt({
-    sub: user.id,
-    email: cleanEmail,
-    role: roleSlug,
-    full_name: user.user_metadata?.full_name || user.user_metadata?.name || cleanEmail.split('@')[0],
-  });
-
-  res.setHeader(
-    'Set-Cookie',
-    `al_ijtimaiah_token=${encodeURIComponent(serverJwt)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800${isProd ? '; Secure' : ''}`
-  );
-
-  return res.json({
-    success: true,
-    token: serverJwt,
-    user: {
-      id: user.id,
+    const serverJwt = signJwt({
+      sub: user.id,
       email: cleanEmail,
       role: roleSlug,
-      full_name: user.user_metadata?.full_name || cleanEmail.split('@')[0],
-    },
-    role: roleSlug,
-    canAccessAdmin,
-  });
+      full_name: user.user_metadata?.full_name || user.user_metadata?.name || cleanEmail.split('@')[0],
+    });
+
+    res.setHeader(
+      'Set-Cookie',
+      `al_ijtimaiah_token=${encodeURIComponent(serverJwt)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800${isProd ? '; Secure' : ''}`
+    );
+
+    return res.json({
+      success: true,
+      token: serverJwt,
+      user: {
+        id: user.id,
+        email: cleanEmail,
+        role: roleSlug,
+        full_name: user.user_metadata?.full_name || cleanEmail.split('@')[0],
+      },
+      role: roleSlug,
+      canAccessAdmin,
+    });
+  } catch (error: any) {
+    console.error('خطأ تجديد توكن الجلسة:', error);
+    return res.status(500).json({
+      success: false,
+      error: error?.message || 'فشل توليد رمز الجلسة المشفر على الخادم',
+    });
+  }
 });
 
 // مسار التحقق من صحة جلسة الـ JWT الحالية
@@ -6352,6 +6418,33 @@ app.post('/api/users/update-role', async (req: Request, res: Response) => {
 // ==============================================================================
 // 5. مسارات إدارة الذكاء الاصطناعي والأسرار (AI Settings & Gemini Assistant)
 // ==============================================================================
+async function requireAiAdminAccess(req: Request, res: Response, next: express.NextFunction) {
+  try {
+    const authUser = await resolveUserFromRequest(req);
+    if (!authUser) {
+      return res.status(401).json({
+        success: false,
+        error: 'غير مصرح: يتطلب الوصول إلى خدمات الذكاء الاصطناعي تسجيل الدخول.',
+      });
+    }
+    if (!authUser.canAccessAdmin) {
+      return res.status(403).json({
+        success: false,
+        error: 'محظور: الوصول إلى خدمات وإعدادات الذكاء الاصطناعي محصور بالمسؤولين فقط.',
+      });
+    }
+    (req as any).authUser = authUser;
+    return next();
+  } catch (err: any) {
+    return res.status(500).json({
+      success: false,
+      error: err?.message || 'تعذر التحقق من صلاحيات الوصول للذكاء الاصطناعي',
+    });
+  }
+}
+
+app.use('/api/ai', requireAiAdminAccess);
+
 app.get('/api/ai/status', (_req: Request, res: Response) => {
   const secrets = readServerSecrets();
   const activeKey = getActiveApiKey();
@@ -6368,17 +6461,26 @@ app.get('/api/ai/status', (_req: Request, res: Response) => {
 });
 
 app.post('/api/ai/secrets', async (req: Request, res: Response) => {
-  const authUser = await resolveUserFromRequest(req);
-  if (!authUser?.canAccessAdmin) {
+  const authUser = (req as any).authUser || (await resolveUserFromRequest(req));
+  if (!authUser) {
+    return res.status(401).json({ success: false, error: 'غير مصرح: يرجى تسجيل الدخول أولاً' });
+  }
+  if (!authUser.canAccessAdmin) {
     return res.status(403).json({ success: false, error: 'غير مصرح: إدارة مفاتيح وأسرار الذكاء الاصطناعي محصورة بالمسؤولين فقط' });
   }
 
   try {
-    const { apiKey, model, isEnabled } = req.body;
+    const { apiKey, model, isEnabled } = req.body || {};
     const current = readServerSecrets();
 
     if (apiKey !== undefined && apiKey !== 'KEEP_CURRENT') {
-      current.gemini_api_key = apiKey.trim();
+      if (isProd && String(apiKey).trim().length > 0) {
+        return res.status(400).json({
+          success: false,
+          error: 'في بيئة الإنتاج (Vercel) يجب ضبط GEMINI_API_KEY حصراً عبر متغيرات البيئة (Environment Variables) وليس عبر حفظه في ملف.',
+        });
+      }
+      current.gemini_api_key = String(apiKey).trim();
     }
     if (model) {
       current.selected_model = resolveSafeGeminiModel(model);
